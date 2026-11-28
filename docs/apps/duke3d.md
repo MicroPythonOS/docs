@@ -249,7 +249,12 @@ surprising a port. The traps that cost the most time:
   sectors *nearest the player* (chosen from the far end backwards, loaded last
   so they survive), with a 6 s budget. Everything else loads on demand. The
   old "decode every tile" preload spent 17 s and then evicted the start room
-  again: the first five seconds of play ran at 6 fps while it re-decoded.
+  again: the first five seconds of play ran at 6 fps while it re-decoded. The
+  start *view* is not the same as the start sector - E1L1 opens on a roof that
+  reaches the rest of the level through a teleport - so `enterlevel()` draws
+  one frame after the preload (still on the loading screen) and whatever that
+  frame asks for is what the cache keeps. That was the difference between a
+  5 s settle at 8 fps and 20 fps from the first frame.
 - **Menu keys are sampled once a tic.** Duke reads `KB_KeyDown` in `getinput`;
   `KeyHolds.tap()` presses and releases in one call, which the engine never
   sees. `mpos.ui.native_input.KeyHolds.tap_held(code, 150)` keeps the key down
