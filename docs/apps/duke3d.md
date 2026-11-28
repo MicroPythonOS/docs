@@ -19,13 +19,16 @@ The GRP ships deflated (`E1L1-4_compromise.grp.zip`, 1.7 MB) and is inflated
 into a buffer outside MicroPython's garbage collector at each launch (2.6 MB);
 nothing is written to storage. The core reads it through the ABI. The engine's
 own task runs on core 0 while the activity presents its frames on the
-MicroPython task, at **17–19 fps** on an ESP32-S3.
+MicroPython task, at **19–23 fps** on an ESP32-S3.
 
-The first frame is about 22 s away on an S3. The GRP is inflated, the engine
-starts, and then the level's 605 textures are decoded before the first tic —
-15 s of that is the texture preload alone. A wait that long has to say what it
-is doing, so the loading screen shows the phase and a percentage
-("Textures 40%"), and a save or a load does the same over the picture
+A launch opens on the game's own title menu (NEW GAME / OPTIONS / LOAD GAME /
+…), as the DOS game does, instead of dropping the player into E1L1. The menu is
+about 6 s after the icon is touched: the GRP is inflated and the engine's
+start-up runs. Choosing NEW GAME enters the level, and the loading screen names
+it ("ENTERING HOLLYWOOD HOLOCAUST") while its textures are decoded: a badge
+cannot hold a whole level's 2 MB of tiles in the ~1 MB cache, so the preload is
+bounded (about 7 s) and the nearest rooms are what it keeps; the rest loads as
+the player reaches it. A save or a load paints progress over the picture
 ("Saving 42%").
 
 ## Requirements
@@ -36,9 +39,12 @@ is doing, so the loading screen shows the phase and a percentage
   frozen (API level 0), and the loader simply refuses the core on a host that is
   older than it.
 - Duke needs about 7 MB of PSRAM for the three big blocks it keeps at once:
-  the inflated GRP (2.6 MB), the engine arena (1.9 MB) and its heap (2.5 MB on
-  a fresh boot). On a fragmented board the heap shrinks; a start below 768 KB is
-  refused with "restart the badge" rather than left to fail in the renderer.
+  the inflated GRP (2.6 MB), the engine arena (1.9 MB) and its heap (2 MB on a
+  fresh boot, 1 MB when PSRAM is fragmented). The tile cache is sized from the
+  heap's largest free block, so a fragmented boot also means a smaller cache
+  (about 1 MB and 280 KB respectively). A start below 768 KB is refused with
+  "restart the badge" rather than left to fail in the renderer, and a restart
+  usually restores the larger heap.
 - Sound needs an i2s output (Settings → Audio). The engine's own audiolib mixes
   the effects at 11025 Hz, and the same ring carries the music: the OPL3
   emulator plays the GRP's `.mid` files with the Adlib timbre bank, so the
@@ -228,9 +234,22 @@ surprising a port. The traps that cost the most time:
   disagree, and palette PNGs are decoded *as* palette (`color_convert = 0`,
   a 256-entry lookup instead of a nearest-colour search per pixel): a 320x200
   decode needs 64 KB rather than 250 KB, which is the difference between
-  fitting next to the tile cache and not. It does not shorten the load much -
-  the 15 s texture preload is decoding pixels, not hunting colours - so the
-  start-up progress display earns its place.
+  fitting next to the tile cache and not.
+- **Palette PNGs come in every bit depth.** Most overrides are 4-bit (some 2-
+  and 1-bit); decoding them raw (`color_convert = 0`) and asking only for 8-bit
+  palette output sent the rest through a *second* full decode to RGBA plus a
+  nearest-colour search per pixel. lodepng's packed indices are unpacked
+  directly now, whatever the depth, and the frame is pixel-identical to the old
+  path. The tile itself is still ~25 ms of PSRAM-bound `lodepng`, though: `-O3`
+  and dropping the long-call sequence changed nothing, so the preload is
+  *bounded* rather than made cheap:
+- **The tile cache is smaller than the level, so the preload is a policy.** A
+  level is about 2 MB of tiles against a 1 MB cache (280 KB on a fragmented
+  boot). The preload loads the HUD's own tiles up to half the cache, then the
+  sectors *nearest the player* (chosen from the far end backwards, loaded last
+  so they survive), with a 6 s budget. Everything else loads on demand. The
+  old "decode every tile" preload spent 17 s and then evicted the start room
+  again: the first five seconds of play ran at 6 fps while it re-decoded.
 - **Menu keys are sampled once a tic.** Duke reads `KB_KeyDown` in `getinput`;
   `KeyHolds.tap()` presses and releases in one call, which the engine never
   sees. `mpos.ui.native_input.KeyHolds.tap_held(code, 150)` keeps the key down
@@ -238,7 +257,10 @@ surprising a port. The traps that cost the most time:
 - **Diagnostics:** the activity rotates `/duke3d.log` to `/duke3d.prev.log`, so
   a reset cannot erase the run that crashed; the first lines record
   `machine.reset_cause()` and the PSRAM heap, and the core logs
-  `engine/convert/present/wait`, tile decodes and heap free/largest every 5 s.
+  `engine/convert/present/wait` (average and worst), tile decodes, cache
+  evictions and heap free/largest every 5 s. Each level load logs its cache
+  size, what the preload kept, and where the decode time went
+  (read/png/convert).
   A UART panic dump plus
   `xtensa-esp32-elf-addr2line -e c_mpos/duke3d/build_core/duke_core.elf <addr>`
   names the source line. The loader prints the core's log ring if start-up
