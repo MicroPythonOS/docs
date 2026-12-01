@@ -6,6 +6,8 @@ The [Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3](https://docs.waveshare.com/ESP32-P4
 
 The ESP32-P4 has no radio of its own. Wi-Fi and Bluetooth come from a second chip on the board, an ESP32-C6, which runs its own firmware and talks to the ESP32-P4 over SDIO using Espressif's [ESP-Hosted](https://github.com/espressif/esp-hosted-mcu). This page calls it the C6.
 
+The rest of the hardware: a microSD slot on SDIO 3.0, a 2-lane MIPI-CSI camera connector, a USB-C port for USB-OTG High Speed, an ES8311 codec with an amplifier and a speaker connector, two microphones through an ES7210, a connector for a lithium battery, a header for a rechargeable RTC battery, and a 40-pin expansion header. The board has no accelerometer or gyroscope. Waveshare sells it in two versions, SKU 33874 without a camera and SKU 33875 (`ESP32-P4-WIFI6-Touch-LCD-4.3-C`) with an OV5647 module fitted.
+
 ## Chip revision
 
 MicroPythonOS releases 0.20.0 to 0.22.0 run only on an ESP32-P4 of chip revision v0.x or v1.x. Their `esp32p4` images are built with ESP-IDF 5.5.1, which supports revisions v0.0 to v1.99. The main branch also builds its `esp32p4` image with ESP-IDF 5.5.1. The board MicroPythonOS support was developed on has revision v1.3.
@@ -34,10 +36,11 @@ If your board has a v3.x chip, keep Waveshare's factory firmware on it. Do not g
 | Wi-Fi | Works, through the C6. Read [the C6 firmware](#the-c6-firmware) and [Wi-Fi on channels 6 to 9](#known-issue-wi-fi-on-channels-6-to-9). |
 | OS updates | The update server has an entry for this board, so the OSUpdate app checks for new releases. Not tested on this board yet. See [Updating](#updating). |
 | Microphones | Not supported. They go through a separate ES7210 chip, which MicroPythonOS does not set up on this board. |
-| TF (microSD) card slot | Not supported. The slot needs the ESP32-P4's internal LDO channel 4 switched on, which `machine.SDCard` cannot do. |
-| Camera (MIPI-CSI) | Not supported. |
+| TF (microSD) card slot | Hardware present (SDIO 3.0, 4-bit), not supported. The card is powered from the ESP32-P4's internal LDO channel 4, and `machine.SDCard` does not switch it on. ESP-IDF examples do it with `sd_pwr_ctrl_new_on_chip_ldo()`, which MicroPython has no equivalent for, so the card cannot be mounted yet. |
+| Camera (MIPI-CSI) | Hardware present on both versions: a 2-lane MIPI-CSI connector, 15-pin, 0.5 mm pitch. SKU 33875 comes with an OV5647 module. Not supported: MicroPythonOS drives DVP (parallel) cameras, and only on its ESP32-S3 builds, so it cannot use a MIPI-CSI camera on the ESP32-P4. |
 | USB host (USB OTG port) | Not supported. MicroPythonOS builds USB host support for the ESP32-S3 only. |
 | Battery | The board has a connector for a lithium battery, but MicroPythonOS does not read the battery level on this board. |
+| Accelerometer and gyroscope | The board has none. |
 | Bluetooth | Not tested with MicroPythonOS on this board. |
 
 ## Installing
@@ -144,3 +147,5 @@ The board file is [`waveshare_esp32_p4_wifi6_touch_lcd_4_3.py`](https://github.c
 - **Touch:** GT911 on I2C (SDA 7, SCL 8). It is polled, as its reset and interrupt lines are not connected to the ESP32-P4.
 - **Speaker:** ES8311 codec at I2C address 0x18; I2S MCLK 13, BCLK 12, LRCK 10, data out 9; amplifier enable on GPIO 53. The output stays open for 30 s after a clip, so clips played back to back do not click.
 - **Wi-Fi:** the C6, over SDIO (ESP-Hosted). The board file sets `WifiService.CONNECT_TIMEOUT_S = 30`.
+
+The board file does not touch the microSD slot, the MIPI-CSI connector or the ES7210 microphones; the reasons are in [What works and what doesn't](#what-works-and-what-doesnt).
