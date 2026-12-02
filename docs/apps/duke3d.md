@@ -1,6 +1,6 @@
 # Duke Nukem 3D
 
-Duke Nukem 3D (the compacted shareware episode, E1L1–E1L4) runs on ESP32-S3
+Duke Nukem 3D (the shareware episode's first level, E1L1) runs on ESP32-S3
 badges from the package `com.micropythonos.duke3d`. It is not preinstalled:
 install it from the App Store.
 
@@ -15,21 +15,25 @@ Duke-sized engine never has to fit in executable RAM.
 | ESP32-S3 badge | `esp32s3.xip` | flash-resident core, mapped from a littlefs2e extent (or the `retro-core` partition for a development badge) |
 | x86-64 desktop | — | there is no desktop Duke build yet |
 
-The GRP ships deflated (`E1L1-4_compromise.grp.zip`, 1.7 MB) and is inflated
-into a buffer outside MicroPython's garbage collector at each launch (2.6 MB);
+The GRP ships deflated (`E1L1_compromise.grp.zip`, 1.3 MB) and is inflated
+into a buffer outside MicroPython's garbage collector at each launch (1.7 MB);
 nothing is written to storage. The core reads it through the ABI. The engine's
 own task runs on core 0 while the activity presents its frames on the
 MicroPython task, at **19–23 fps** on an ESP32-S3.
 
 A launch opens on the game's own title menu (NEW GAME / OPTIONS / LOAD GAME /
 …), as the DOS game does, instead of dropping the player into E1L1. The menu is
-about 6 s after the icon is touched: the GRP is inflated and the engine's
+about 6-7 s after the icon is touched: the GRP is inflated and the engine's
 start-up runs. Choosing NEW GAME enters the level, and the loading screen names
 it ("ENTERING HOLLYWOOD HOLOCAUST") while its textures are decoded: a badge
 cannot hold a whole level's 2 MB of tiles in the ~1 MB cache, so the preload is
-bounded (about 7 s) and the nearest rooms are what it keeps; the rest loads as
+bounded (about 6 s) and the nearest rooms are what it keeps; the rest loads as
 the player reaches it. A save or a load paints progress over the picture
 ("Saving 42%").
+
+The package carries E1L1 only. Its exit would load E1L2, which the GRP does not
+contain, so the session ends there: the activity closes cleanly rather than
+running into a missing map.
 
 ## Requirements
 
@@ -39,7 +43,7 @@ the player reaches it. A save or a load paints progress over the picture
   frozen (API level 0), and the loader simply refuses the core on a host that is
   older than it.
 - Duke needs about 7 MB of PSRAM for the three big blocks it keeps at once:
-  the inflated GRP (2.6 MB), the engine arena (1.9 MB) and its heap (2 MB on a
+  the inflated GRP (1.7 MB), the engine arena (1.9 MB) and its heap (3 MB on a
   fresh boot, 1 MB when PSRAM is fragmented). The tile cache is sized from the
   heap's largest free block, so a fragmented boot also means a smaller cache
   (about 1 MB and 280 KB respectively). A start below 768 KB is refused with
@@ -48,8 +52,8 @@ the player reaches it. A save or a load paints progress over the picture
 - Sound needs an i2s output (Settings → Audio). The engine's own audiolib mixes
   the effects at 11025 Hz, and the same ring carries the music: the OPL3
   emulator plays the GRP's `.mid` files with the Adlib timbre bank, so the
-  five songs of the compacted episode (WATRWLD1, STREETS, STALKER, GRABBAG,
-  DETHTOLL) play through the engine's menus and levels. A board with no such
+  two songs it carries (STALKER for the level, GRABBAG for the menus) play
+  through the engine's menus and level. A board with no such
   output is silent and spends no time on audio (the engine refuses every sound,
   and never loads or renders a song, before the host has asked for samples).
   The in-game sound menu's MUSIC ON/OFF and MUSIC VOLUME work as they do on a
@@ -283,5 +287,5 @@ Source and measurements: `c_mpos/duke3d/` in the main repository
 
 The engine is GPL v2 or later; the complete corresponding source is
 <https://github.com/MicroPythonOS/MicroPythonOS/tree/main/c_mpos/duke3d>.
-The game data is the shareware episode's GRP, distributed unmodified and free
-of charge.
+The game data is a compacted GRP built from the freely distributable shareware
+episode.
