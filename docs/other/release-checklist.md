@@ -3,6 +3,14 @@
 Follow these steps to create a new release of MicroPythonOS. Replace `<version>`
 with the new version (for example `0.21.0`).
 
+**Review merged pull requests**:
+
+- List the PRs merged since the previous tag:
+  `gh pr list --state merged --limit 100 --search "merged:>=<previous-release-date>"`.
+- Read each full thread with `python3 scripts/pr_review.py <number>`. An
+  unresolved maintainer question or design decision blocks the tag; green CI is
+  not an approval, and a truncated comment preview is not the thread.
+
 **Update Version Numbers**:
 
 - Set `release = "<version>"` in `BuildInfo.version` in
