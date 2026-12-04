@@ -54,8 +54,10 @@ git push origin tag <version>
 ```
 
 This runs `.github/workflows/release.yml`, which downloads the build artifacts
-and creates a [draft release](https://github.com/MicroPythonOS/MicroPythonOS/releases).
-Check that all expected assets are present: `esp32`, `esp32s3`, `esp32-small`,
+and creates a [draft release](https://github.com/MicroPythonOS/MicroPythonOS/releases)
+whose body already holds the `<version>` section from `CHANGELOG.md` followed by
+GitHub's generated notes, and fails if either part is missing. Check that all
+expected assets are present: `esp32`, `esp32s3`, `esp32-small`,
 `esp32s3-unphone`, `esp32p4` (`.bin` and `.ota`), the desktop builds and
 `MicroPythonOS_web_<version>.zip`.
 
@@ -85,7 +87,16 @@ Check that all expected assets are present: `esp32`, `esp32s3`, `esp32-small`,
 
 **Publish the draft release**
 
-- Copy the `<version>` section from `CHANGELOG.md` into the release notes.
+- The draft already carries the `<version>` section from `CHANGELOG.md` and,
+  below it, GitHub's generated notes ("What's Changed" and the compare link):
+  the workflow writes the section as the release body and GitHub appends the
+  notes to it. **Do not paste the section over the body** — that replaces the
+  generated notes, which is how 0.21.1, 0.23.0 and 0.23.1 shipped without them.
+- Append the OTA validation note (the command above and its result) below the
+  compare link.
+- If a published release is missing the generated notes, put them back with
+  `python3 scripts/release_notes.py <version> --repair` (add `--dry-run` to
+  inspect the body first).
 - Make sure **Set as the latest release** is selected. Older workflow versions
   created the draft with `make_latest: false`, which left the previous release
   as `latest`.
