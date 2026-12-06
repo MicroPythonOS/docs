@@ -8,7 +8,9 @@ The engine is the DukeNano3D port of Chocolate Duke3D, built as a
 **flash-resident core** — the same `mpos_core` ABI as [Doom](doom.md). The
 ~570 KB blob is linked for fixed addresses, stored as a littlefs2e extent in
 the app folder and executed from flash through the instruction cache, so a
-Duke-sized engine never has to fit in executable RAM.
+Duke-sized engine never has to fit in executable RAM. That is a shipping
+choice, not a claim that PSRAM execution is impossible: the core is proven and
+avoids spending PSRAM on code.
 
 | Host | Engine file | How it runs |
 |------|-------------|-------------|

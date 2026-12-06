@@ -36,10 +36,12 @@ Currently, **sdcard/apps** is not yet used to search for and install apps but it
 
 The internal filesystem is **littlefs2e**, a fork of littlefs v2.11.3 that adds
 extent files: an immutable, contiguous, optionally aligned run of blocks that a
-payload is committed into. An extent is what lets a native engine run straight
-out of flash (XIP) instead of being read through littlefs's CTZ skip-list, and
-the same fork's defragmenter is what makes room for one by relocating the files
-(and the directory metadata pairs) inside a candidate window.
+payload is committed into. An extent is what lets a **flash-resident core**
+run straight out of flash (XIP) instead of being read through littlefs's CTZ
+skip-list, and the same fork's defragmenter is what makes room for one by
+relocating the files (and the directory metadata pairs) inside a candidate
+window. Extents are not required by ordinary natmods or by natmods that
+execute from PSRAM.
 
 The fork lives at
 [MicroPythonOS/littlefs_with_extents_and_defrag](https://github.com/MicroPythonOS/littlefs_with_extents_and_defrag)

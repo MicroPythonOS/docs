@@ -66,7 +66,7 @@ from .nostr_service import NostrService
 
 ## Native modules
 
-Apps can include native C/C++ extension modules compiled as MicroPython `.native.mpy` files. Place the compiled `.mpy` in the app folder and import it like a normal module. For build instructions and an example, see [Native C/C++ Apps](native-apps.md).
+Apps can include native C/C++ extension modules compiled as MicroPython natmod `.mpy` files. Place the compiled `.mpy` in the app folder and import it like a normal module. For build instructions and an example, see [Native C/C++ Apps](native-apps.md).
 
 ## Publishing apps
 

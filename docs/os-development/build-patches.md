@@ -64,10 +64,17 @@ each; at the time of writing:
 
 ## Current MicroPythonOS patches
 
-These are in `patches/` and are applied for every target. Only ESP32 builds
+These are in `patches/`. Most are applied for every target: only ESP32 builds
 compile the files they change, but desktop and web builds apply them too, so
-they also need the `lib/esp-idf` submodule checked out.
+they also need the `lib/esp-idf` submodule checked out. The PSRAM native-exec
+patches are the exception and are applied only to ESP32-family builds.
 
+Common patches:
+
+- In `lvgl_micropython/lib/micropython`: `mpy_ld_xtensa_got.patch` fixes two
+  Xtensa natmod linker bugs: section-symbol GOT entries are keyed per object,
+  and `R_XTENSA_32` addends are honoured. It matters for multi-object
+  natmods even on internal-exec firmware.
 - In `lvgl_micropython/lib/esp-idf`: `usb_ext_port_settle.patch`,
   `usb_ext_port_retries.patch`, `usb_enum_no_abort.patch`.
 - In `lvgl_micropython/lib/micropython`: `usb_phy_deinit.patch`.
@@ -80,6 +87,15 @@ they also need the `lib/esp-idf` submodule checked out.
   component, or replaces a patched copy, `build_mpos.sh` applies the patch
   after the build and builds again. Other targets don't use the component,
   so the patch doesn't change their firmware.
+
+ESP32-family patches:
+
+- `esp_idf_mmu_map_pages.patch` adds the scatter-gather MMU mapping used to
+  map PSRAM pages into the instruction window.
+- `micropython_psram_native_exec.patch` adds the PSRAM native-module loader
+  and its internal-exec fallback. Original ESP32 and no-PSRAM builds compile
+  the stub and keep the internal-only path. S3 is hardware-validated; P4 is
+  build-validated only.
 
 ## Current web-port patches
 

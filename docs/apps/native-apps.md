@@ -132,7 +132,7 @@ if path is None:
 
 - Native modules must be compiled separately for each target architecture (for example, `x64` for desktop and `xtensawin` for ESP32).
 - The MicroPython natmod ABI can change between releases, so rebuild modules when the `lvgl_micropython` submodule is updated.
-- Native code has the same filesystem and memory constraints as the rest of the app.
+- Native code has the same filesystem and memory constraints as the rest of the app. On ESP32 the code, rodata/BSS and the Python code buffer are separate allocations; see [Where native code lives](#where-native-code-lives).
 
 ## Drawing: give LVGL a surface, do not fight it for the panel
 
@@ -329,6 +329,32 @@ a WAD has to be read once into RAM, or read from a raw partition, and a small
 cache in front of the filesystem is not optional. Reads are also much cheaper in
 one big call than in 4 KB chunks (4 KB × 4 costs 24.8 ms against 12.2 ms for one
 16 KB call).
+
+### Where native code lives
+
+The code, its read-only data and BSS, and the buffer MicroPython reads from
+the `.mpy` are different allocations:
+
+- On desktop, native code uses normal process memory.
+- Stock ESP32 MicroPython commits code with
+  `heap_caps_malloc(..., MALLOC_CAP_EXEC)`, which comes from internal
+  executable RAM. On a booted S3 the largest contiguous block is about 7 KB.
+- MicroPythonOS on ESP32-S3 and ESP32-P4 can instead allocate PSRAM one
+  64 KiB MMU page at a time and map the pages into the instruction window.
+  A module of 32 KiB or more tries PSRAM first; a smaller one tries internal
+  exec first. Each falls back to the other before reporting `MemoryError`.
+  The original ESP32 and no-PSRAM builds keep the internal-only path.
+- The `.mpy` code buffer is still a Python-heap allocation made before the
+  code is committed, so PSRAM execution does not make that buffer pageable.
+  IDF's aligned allocator can also need roughly 192 KiB of contiguous free
+  space for one 64 KiB page: in the loader probe a 192512-byte largest block
+  failed and 258048 bytes succeeded. Treat that as a measurement, not a
+  guaranteed threshold.
+
+S3 is hardware-validated; P4 is build-validated only. Multi-object Xtensa
+natmods also depend on two MPOS linker fixes: section-symbol GOT entries are
+keyed per object, and `R_XTENSA_32` addends are honoured. A one-object module
+does not exercise either case.
 
 ### Where that RAM lives
 

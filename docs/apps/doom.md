@@ -12,12 +12,15 @@ device can run:
 | ESP32-S3 badge | `esp32s3.xip` | flash-resident core, mapped from a littlefs2e extent and executed from flash through the cache |
 | x86-64 desktop | `module_x64.mpy` | MicroPython native module |
 
-The badge engine is too large to fit in executable RAM, so it never does: the
-App Store writes it into a contiguous extent at install time, a preloaded
-factory image already carries it as one, and the loader maps it where it was
-linked. There is no first-launch conversion in either case; only a copy that
-was sideloaded as an ordinary file is converted once (with a "Preparing
-engine" screen, after defragmenting room for it).
+The badge engine is too large for the available **internal** executable RAM,
+so the shipping app uses a flash-resident core: the App Store writes it into a
+contiguous extent at install time, a preloaded factory image already carries it
+as one, and the loader maps it where it was linked. There is no first-launch
+conversion in either case; only a copy that was sideloaded as an ordinary file
+is converted once (with a "Preparing engine" screen, after defragmenting room
+for it). A MicroPythonOS with the PSRAM native loader can also run the Xtensa
+natmod on a MaTouch, but that does not change the shipping package: the core
+remains the badge path and the two engines are not interchangeable.
 
 The shareware WAD ships deflated as `doom1.wad.zip` and is unpacked into RAM at
 each launch (PSRAM is volatile) - nothing is ever written to storage. The
