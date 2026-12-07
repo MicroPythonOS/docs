@@ -18,9 +18,13 @@ contiguous extent at install time, a preloaded factory image already carries it
 as one, and the loader maps it where it was linked. There is no first-launch
 conversion in either case; only a copy that was sideloaded as an ordinary file
 is converted once (with a "Preparing engine" screen, after defragmenting room
-for it). A MicroPythonOS with the PSRAM native loader can also run the Xtensa
-natmod on a MaTouch, but that does not change the shipping package: the core
-remains the badge path and the two engines are not interchangeable.
+for it). A MicroPythonOS with the PSRAM native loader can also run a
+sideloaded Xtensa natmod (`module_xtensawin.mpy`) on a MaTouch. That is an
+explicit demo choice, not a second shipping path: the chooser is not part of
+the AppStore manifest, stores no preference, and never falls back silently.
+The core remains the default badge engine. The natmod allocates its zone per
+session from C heap and frees it on stop, so leaving the demo does not leak
+the block into the next launch.
 
 The shareware WAD ships deflated as `doom1.wad.zip` and is unpacked into RAM at
 each launch (PSRAM is volatile) - nothing is ever written to storage. The

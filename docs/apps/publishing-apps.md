@@ -82,6 +82,13 @@ reads the map and installs only the files for the running host
 downloads the other platform's engine. `MANIFEST.JSON` must come before the
 native files in the archive; `bundle_apps.sh` sorts it first.
 
+If a host has both keys, `engine_names()` lists `<soc>.xip` first and
+`find_engine()` prefers it. A natmod that is only a demo must therefore be an
+explicit choice, as Doom's is, and must not silently replace the shipping
+engine. AppStore installs go to the internal app directory; a `.mpy` can be
+imported from another VFS such as `/sdcard`, but SD app discovery/install is
+not implemented yet.
+
 A selected `.xip` is written straight into a littlefs2e **extent** at install
 time: the App Store streams the entry into a reserved contiguous run instead of
 extracting a normal file, so the first launch has no conversion step. The entry

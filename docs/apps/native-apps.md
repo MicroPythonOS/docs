@@ -31,6 +31,40 @@ else:
 
 MicroPythonOS places the `.mpy` file in the app folder when the `.mpk` is installed, and the app's own directory is on `sys.path` while it runs, so a bare import finds it.
 
+## Natmod or flash-resident core?
+
+There are two ways to ship a native engine. A **natmod** is MicroPython's
+standard native-module format. A **flash-resident core** is an MPOS-specific
+fixed-address blob driven through the `mpos_core` ABI. Natmod is the default
+choice for new native code; XIP is an optimization for engines that are too
+large to pay for PSRAM-resident code on an 8 MB badge.
+
+| | Natmod (`.mpy`) | Flash-resident core (`.xip`) |
+|---|---|---|
+| Portability | Per architecture (`xtensawin`, `rv32imc`, `x64`); one build can serve several SoCs with that architecture | Per SoC and memory map |
+| Storage | Opened through the normal VFS, so an SD path is possible once app/engine discovery supports it | Needs memory-mappable internal flash: a littlefs2e extent or a dedicated partition |
+| Code memory | Copied to PSRAM on S3/P4 (or internal exec RAM for small modules) | Stays in flash and executes through the instruction cache |
+| RAM ownership | Code, BSS/rodata and the `.mpy` load buffer are separate allocations; large BSS/heaps need C-owned memory | Arena and engine heap are C allocations with explicit lifetimes |
+| Threading | A module that calls Python must run on the MicroPython task | A C-only worker task can run the engine while MicroPython presents frames |
+| Best fit | Most native apps, Doom-class engines, portability and future SD installs | Duke-class engines on 8 MB boards where PSRAM headroom and the worker model matter |
+
+Two consequences are easy to miss:
+
+- **A natmod is not automatically portable across architectures.** It still
+  needs one build per `natmod_arch()`. Large modules also need the MPOS PSRAM
+  loader on S3/P4; original ESP32 and no-PSRAM builds keep the internal-only
+  path.
+- **A natmod that calls Python cannot use the core worker.** If the engine
+  calls `mp_import_name`, Python file objects, `mp_printf`, or a Python
+  presentation callback, it must stay on the MicroPython task. Matching the
+  core's worker performance means moving those host services to a C-only
+  interface first.
+
+SD-resident natmods are a real advantage of the format, but not a supported
+install flow yet: the import machinery can open a `.mpy` from any VFS path,
+while AppManager does not search `sdcard/apps` and `find_engine()` only looks
+in the installed app directory.
+
 ## Example: `com.micropythonos.breakout`
 
 The **Breakout** game (preinstalled on the badge and published on the AppStore) uses a native C module for both the game logic and the drawing. Its source lives in `c_mpos/breakout/` in the main repository.
@@ -112,13 +146,14 @@ com.micropythonos.breakout/
 └── breakout_xtensawin.mpy
 ```
 
-Doom and Duke ship **both kinds** of engine in one package - a `<soc>.xip`
-flash-resident core and a `module_<arch>.mpy` desktop module - and let the
-manifest's `"native"` map install only what the host runs, so one `.mpk` serves
-a badge and a desktop. The naming rule lives in `mpos.platform`:
-`engine_names()` lists the files this host can run and
-`find_engine(app_directory)` returns the one that is there (or `(None, None)`),
-so an app does not carry a copy of it:
+Doom and Duke each ship a `<soc>.xip` core for the badge and a
+`module_<arch>.mpy` desktop module in one package, and let the manifest's
+`"native"` map install only what the host runs. They are not two
+interchangeable badge engines. Doom additionally has an explicit Xtensa-natmod
+demo on PSRAM-loader firmware; it is not the AppStore default. The naming rule
+lives in `mpos.platform`: `engine_names()` lists the files this host can run
+and `find_engine(app_directory)` returns the one that is there (or
+`(None, None)`), so an app does not carry a copy of it:
 
 ```python
 from mpos import platform
@@ -346,15 +381,30 @@ the `.mpy` are different allocations:
   The original ESP32 and no-PSRAM builds keep the internal-only path.
 - The `.mpy` code buffer is still a Python-heap allocation made before the
   code is committed, so PSRAM execution does not make that buffer pageable.
-  IDF's aligned allocator can also need roughly 192 KiB of contiguous free
-  space for one 64 KiB page: in the loader probe a 192512-byte largest block
-  failed and 258048 bytes succeeded. Treat that as a measurement, not a
-  guaranteed threshold.
+  It is transient, but a large one can still make the split GC heap add an
+  area that is never returned to IDF. IDF's aligned allocator can also need
+  roughly 192 KiB of contiguous free space for one 64 KiB page: in the loader
+  probe a 192512-byte largest block failed and 258048 bytes succeeded. Treat
+  that as a measurement, not a guaranteed threshold.
+- A natmod's BSS/rodata is a separate allocation made by MicroPython's
+  persistent-code loader. On ESP32 it comes from the GC heap, so a
+  multi-megabyte BSS has the same fragmentation problem as a large
+  `bytearray`. `mpos_core.buffer()` is the answer for app assets; it does not
+  make a large natmod BSS C-owned. A Duke-class natmod needs that ownership
+  fixed in the loader/host before its memory numbers are meaningful.
 
 S3 is hardware-validated; P4 is build-validated only. Multi-object Xtensa
 natmods also depend on two MPOS linker fixes: section-symbol GOT entries are
 keyed per object, and `R_XTENSA_32` addends are honoured. A one-object module
 does not exercise either case.
+
+Loader and linker changes are covered by `scripts/native_loader/`:
+`run_qemu_checks.sh` builds the linker fixtures against the old and patched
+linker and runs the loader tests on QEMU; `run_matouch_checks.sh` runs the
+hardware matrix (normal and bare images, 9/17/25-page modules,
+fragmentation, fallback, flash/deep-sleep/soft-reset cycles, Doom natmod and
+the production image) and restores the badge afterwards. The test sources and
+fixtures live in `tests/native_loader/`.
 
 ### Where that RAM lives
 
@@ -377,6 +427,12 @@ whether the engine can even start twice:
   not the total: the zone is a single `malloc`, so fragmentation matters as much
   as free bytes. Refuse a launch with a message when the block cannot fit rather
   than letting the engine's allocator `I_Error` into a reset.
+
+The same rule applies to a natmod's own engine heap. A desktop shim can use
+its ordinary allocator, but a badge natmod must not take a multi-megabyte
+engine heap from `m_malloc()`/`realloc_()`: that is the GC heap again. Give
+the module a C-owned block with an explicit free, and release it on every
+stop path.
 
 Both games do this through `mpos.ui.native_assets`, so the rule is written
 once: `asset_buffer(size)` is `mpos_core.buffer` where the firmware has one (a

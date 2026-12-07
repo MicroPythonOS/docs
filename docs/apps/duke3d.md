@@ -6,7 +6,7 @@ install it from the App Store.
 
 The engine is the DukeNano3D port of Chocolate Duke3D, built as a
 **flash-resident core** — the same `mpos_core` ABI as [Doom](doom.md). The
-~570 KB blob is linked for fixed addresses, stored as a littlefs2e extent in
+~640 KB blob is linked for fixed addresses, stored as a littlefs2e extent in
 the app folder and executed from flash through the instruction cache, so a
 Duke-sized engine never has to fit in executable RAM. That is a shipping
 choice, not a claim that PSRAM execution is impossible: the core is proven and
@@ -15,13 +15,35 @@ avoids spending PSRAM on code.
 | Host | Engine file | How it runs |
 |------|-------------|-------------|
 | ESP32-S3 badge | `esp32s3.xip` | flash-resident core, mapped from a littlefs2e extent (or the `retro-core` partition for a development badge) |
-| x86-64 desktop | — | there is no desktop Duke build yet |
+| x86-64 desktop | `module_x64.mpy` | MicroPython native module, with the same engine, controls and save files |
 
 The GRP ships deflated (`E1L1_compromise.grp.zip`, 1.3 MB) and is inflated
 into a buffer outside MicroPython's garbage collector at each launch (1.7 MB);
 nothing is written to storage. The core reads it through the ABI. The engine's
 own task runs on core 0 while the activity presents its frames on the
 MicroPython task, at **19–23 fps** on an ESP32-S3.
+
+## Why the badge uses XIP
+
+A Duke-sized natmod would add roughly 0.6 MB of PSRAM-resident code, and its
+BSS/engine heap would have to be C-owned to avoid the GC-area fragmentation
+that already shrinks the heap on repeated launches. The desktop natmod also
+calls Python for files, logging, allocation and presentation, so it cannot run
+on the core's C-only worker task; a direct badge port would lose the
+render/present overlap. XIP avoids both problems on an 8 MB board.
+
+Natmod remains the more portable long-term format and the only one that can
+live on an SD card. A future natmod build would need C-owned BSS/engine
+memory, an SD app/engine discovery path, and either a C-only worker host shim
+or an accepted lower frame rate. It is a gated experiment, not a shipping
+change.
+
+The GRP can help with the memory budget without being repacked: an
+**uncompressed** GRP on SD or internal storage has a small directory at the
+front, so the engine can index it at startup and read individual lumps on
+demand instead of keeping all 1.7 MB resident. The current `.grp.zip` is one
+deflate stream, so a GRP-level index does not give random access; it needs a
+full inflate, a deflate checkpoint index, or a build-time repack.
 
 A launch opens on the game's own title menu (NEW GAME / OPTIONS / LOAD GAME /
 …), as the DOS game does, instead of dropping the player into E1L1. The menu is

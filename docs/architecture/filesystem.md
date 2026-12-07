@@ -57,3 +57,10 @@ file as empty. Treat any image that may contain extents as read-only for stock
 tools (littlefs-python, `mklittlefs`, an older firmware); each extent carries a
 CRC so a consumer can detect that before using the payload.
 
+Natmods do not need extents: MicroPython's import machinery can open a `.mpy`
+from any VFS path, including `/sdcard`. That makes SD-resident native apps a
+possible future layout, not a supported install flow yet: AppManager does not
+search `sdcard/apps`, and `mpos.platform.find_engine()` looks in the installed
+app directory. A flash-resident core cannot run from SD, because a block
+device is not memory-mappable.
+

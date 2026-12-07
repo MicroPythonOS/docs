@@ -97,6 +97,15 @@ ESP32-family patches:
   the stub and keep the internal-only path. S3 is hardware-validated; P4 is
   build-validated only.
 
+The regression harness lives in `scripts/native_loader/` with sources and
+fixtures in `tests/native_loader/`. `run_qemu_checks.sh` builds the linker
+fixtures against both the old and patched linker, then runs the loader tests
+on QEMU. `run_matouch_checks.sh` runs the hardware matrix on the lab MaTouch:
+normal and bare images, 9/17/25-page modules, fragmented PSRAM, fallback and
+cleanup, flash/deep-sleep/soft-reset cycles, the Doom natmod and the
+production image. It restores production firmware and app payloads by
+default; `--keep-test` preserves the test state only after a successful run.
+
 ## Current web-port patches
 
 These are in `scripts/web_port/` and are applied only for the `web` target.
