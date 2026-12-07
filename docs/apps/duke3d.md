@@ -14,7 +14,7 @@ avoids spending PSRAM on code.
 
 | Host | Engine file | How it runs |
 |------|-------------|-------------|
-| ESP32-S3 badge | `esp32s3.xip` | flash-resident core, mapped from a littlefs2e extent (or the `retro-core` partition for a development badge) |
+| ESP32-S3 badge | `esp32s3.xip` | flash-resident core, mapped from a littlefs2e extent in the app directory |
 | x86-64 desktop | `module_x64.mpy` | MicroPython native module, with the same engine, controls and save files |
 
 The GRP ships deflated (`E1L1_compromise.grp.zip`, 1.3 MB) and is inflated
@@ -139,7 +139,7 @@ Settings, saves and the engine's config live in
 | `/saves/duke3d/game0.sav` | `duke3d/game0.sav` |
 
 Saving is a menu action (START, then SAVE GAME), and the engine's ten slots are
-five hundred kilobytes each, so a handful of saves is what the 7 MB filesystem
+five hundred kilobytes each, so a handful of saves is what the 9 MB filesystem
 holds. The engine runs on its own task and cannot touch the filesystem itself,
 so a save is a request the activity answers from its frame loop (see
 [Native C/C++ Apps](native-apps.md#the-engines-files-a-blocking-handshake)).
@@ -299,9 +299,8 @@ surprising a port. The traps that cost the most time:
   names the source line. The loader prints the core's log ring if start-up
   fails.
 - **A sideloaded `.xip` on a nearly full filesystem defragments for minutes** at
-  first launch (the AppStore install does it at install time). For development,
-  flash the blob into `retro-core` (0x710000), delete the app's `esp32s3.xip`
-  and let the app fall back to the partition.
+  first launch (the AppStore install does it at install time); install the app
+  through the AppStore to pay that cost once, up front.
 
 Source and measurements: `c_mpos/duke3d/` in the main repository
 (`README.md`, `PERFORMANCE.md`), and

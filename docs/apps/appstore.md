@@ -10,6 +10,14 @@ The AppStore app can pull apps from more than one source:
 
 Use the backend selector in the AppStore UI to switch between sources.
 
+## uPyStore
+
+The FreakStudio **uPyStore** (`com.freakstudio.upystore`) is preinstalled as a
+separate app alongside the built-in AppStore. It browses
+[upystore.io](https://upystore.io) and keeps its own installed-app and update
+lists; it does not replace the built-in AppStore or change its BadgeHub
+backend. A fresh full image has both storefronts, and either can install apps.
+
 ## Scan QR
 
 The AppStore has a **Scan QR** button (QR icon, top-right) that opens an app's
