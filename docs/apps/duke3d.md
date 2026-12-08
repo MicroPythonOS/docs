@@ -111,6 +111,10 @@ confirm; START goes back (and the engine's Quit closes the game). The OS back
 key and the edge swipes are off while Duke is foreground — the level is not
 lost to a stray X or a thumb on the edge.
 
+A pad with no Enter button (a board whose keypad sends only Next/Prev/Back, such
+as the two-button LilyGo or a single BOOT key) uses its remaining button as the
+trigger; the touch pad still has the menu and the next-weapon cells.
+
 On a desktop there is no pad to label, so the keys are these (and the list is
 shown over the picture for a few seconds at launch, with F1 to bring it back):
 

@@ -68,6 +68,13 @@ and the four directions are relative to it.
 | Y | Doom's menu |
 | X / Esc | back to the launcher |
 
+A pad with only one button (a board whose keypad sends just Enter, Back, or
+Next/Prev - the Freenove and Squixl BOOT key, the M5Stack Fire's middle button,
+the two-button LilyGo) uses that button as the action button: it fires and
+opens for as long as it is held, and selects in Doom's menus. The menu stays on
+the touch band. A pad that has a fire button of its own - the fri3d badges' B -
+keeps every button on the map above.
+
 Saving works with the touch controls alone: an empty save slot is prefilled
 with `DOOMPERSON`, and fire also sends Enter, the only key the save-name prompt
 accepts. Saves and settings live in `prefs/com.micropythonos.doom/`.
