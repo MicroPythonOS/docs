@@ -76,6 +76,7 @@ nav:
       - InputActivity: frameworks/input-activity.md
       - InputManager: frameworks/input-manager.md
       - LightsManager: frameworks/lights-manager.md
+      - Logging: frameworks/logging.md
       - Multi-touch: frameworks/multitouch.md
       - NotificationManager: frameworks/notification-manager.md
       - NumberFormat: frameworks/number-format.md
