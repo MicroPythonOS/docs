@@ -37,7 +37,7 @@ If your board has a v3.x chip, keep Waveshare's factory firmware on it. Do not g
 | OS updates | The update server has an entry for this board, so the OSUpdate app checks for new releases. Not tested on this board yet. See [Updating](#updating). |
 | Microphones | Not supported. They go through a separate ES7210 chip, which MicroPythonOS does not set up on this board. |
 | TF (microSD) card slot | Hardware present (SDIO 3.0, 4-bit), not supported. The card is powered from the ESP32-P4's internal LDO channel 4, and `machine.SDCard` does not switch it on. ESP-IDF examples do it with `sd_pwr_ctrl_new_on_chip_ldo()`, which MicroPython has no equivalent for, so the card cannot be mounted yet. |
-| Camera (MIPI-CSI) | Hardware present on both versions: a 2-lane MIPI-CSI connector, 15-pin, 0.5 mm pitch. SKU 33875 comes with an OV5647 module. Not supported: MicroPythonOS drives DVP (parallel) cameras, and only on its ESP32-S3 builds, so it cannot use a MIPI-CSI camera on the ESP32-P4. |
+| Camera (MIPI-CSI) | Works with the OV5647 module in SKU 33875: live preview (480x480 by default), a picture saved as JPEG through the ESP32-P4's hardware encoder (about 30 KB in 0.2 s, where the raw frame is 461 KB), mirror, flip and QR scanning. The connector is on both versions: 2-lane MIPI-CSI, 15-pin, 0.5 mm pitch. The camera is registered only when the sensor answers at I2C address 0x36, so SKU 33874 (no module) starts without one. First in 0.25.0. |
 | USB host (USB OTG port) | Not supported. MicroPythonOS builds USB host support for the ESP32-S3 only. |
 | Battery | The board has a connector for a lithium battery, but MicroPythonOS does not read the battery level on this board. |
 | Accelerometer and gyroscope | The board has none. |
@@ -146,6 +146,7 @@ The board file is [`waveshare_esp32_p4_wifi6_touch_lcd_4_3.py`](https://github.c
 - **Backlight:** GPIO 26, PWM, active low.
 - **Touch:** GT911 on I2C (SDA 7, SCL 8). It is polled, as its reset and interrupt lines are not connected to the ESP32-P4.
 - **Speaker:** ES8311 codec at I2C address 0x18; I2S MCLK 13, BCLK 12, LRCK 10, data out 9; amplifier enable on GPIO 53. The output stays open for 30 s after a clip, so clips played back to back do not click.
+- **Camera:** OV5647 on the 2-lane MIPI-CSI connector, at I2C address 0x36 on the bus that touch and the codec share. The preview is 480x480 and rotated 270°; a picture is encoded by the ESP32-P4's JPEG block. Because the sensor is on the shared bus, `machine.I2C` uses ESP-IDF's `i2c_master` driver on this board.
 - **Wi-Fi:** the C6, over SDIO (ESP-Hosted). The board file sets `WifiService.CONNECT_TIMEOUT_S = 30`.
 
-The board file does not touch the microSD slot, the MIPI-CSI connector or the ES7210 microphones; the reasons are in [What works and what doesn't](#what-works-and-what-doesnt).
+The board file does not touch the microSD slot or the ES7210 microphones; the reasons are in [What works and what doesn't](#what-works-and-what-doesnt).
