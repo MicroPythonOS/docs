@@ -61,7 +61,7 @@ number of touch points the controller reports; `0` means no touchscreen.
 
 ## ESP32-P4 Microcontrollers
 
-- [Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3): Supported on ESP32-P4 chip revisions v0.x and v1.x (tested on v1.3), not v3.x. From 0.25.0, the MIPI-CSI camera works with an OV5647 module (SKU 33875). The microphones, the microSD slot, USB host and battery level are not supported. The board has no IMU. See [its page](waveshare-esp32-p4-wifi6-touch-lcd-4-3.md), including a note on its ESP32-C6 Wi-Fi firmware.
+- [Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3): Supported on ESP32-P4 chip revisions v0.x and v1.x (tested on v1.3) with the `esp32p4` image, and on v3.x (tested on v3.2) with the `esp32p4-rev3` image; the web installer offers only `esp32p4` so far. From 0.25.0, the MIPI-CSI camera works with an OV5647 module (SKU 33875). The microphones, the microSD slot, USB host and battery level are not supported. The board has no IMU. See [its page](waveshare-esp32-p4-wifi6-touch-lcd-4-3.md), including a note on its ESP32-C6 Wi-Fi firmware.
 
 ## WebAssembly (Browser)
 

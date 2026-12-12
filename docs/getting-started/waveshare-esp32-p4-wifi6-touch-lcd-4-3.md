@@ -2,7 +2,7 @@
 
 The [Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3) is the first ESP32-P4 board that MicroPythonOS supports, starting with release 0.20.0. It has a 4.3" 480x800 touch screen, 32 MB of flash and 32 MB of PSRAM.
 
-**Check the chip revision before you install.** MicroPythonOS runs only on ESP32-P4 chip revisions v0.x and v1.x. Newer boards can have a v3.x chip, which MicroPythonOS does not support. See [Chip revision](#chip-revision).
+**Check the chip revision before you install.** Releases up to 0.24.0 run only on ESP32-P4 chip revisions v0.x and v1.x. Newer boards can have a v3.x chip, and the two revisions cannot share an image, so MicroPythonOS builds one for each: `esp32p4` and `esp32p4-rev3`. See [Chip revision](#chip-revision).
 
 The ESP32-P4 has no radio of its own. Wi-Fi and Bluetooth come from a second chip on the board, an ESP32-C6, which runs its own firmware and talks to the ESP32-P4 over SDIO using Espressif's [ESP-Hosted](https://github.com/espressif/esp-hosted-mcu). This page calls it the C6.
 
@@ -12,7 +12,7 @@ The rest of the hardware: a microSD slot on SDIO 3.0, a 2-lane MIPI-CSI camera c
 
 MicroPythonOS releases 0.20.0 to 0.24.0 run only on an ESP32-P4 of chip revision v0.x or v1.x. Their `esp32p4` images are built with ESP-IDF 5.5.1, which supports revisions v0.0 to v1.99. The main branch also builds its `esp32p4` image with ESP-IDF 5.5.1. The board MicroPythonOS support was developed on has revision v1.3.
 
-Boards with a v3.x chip are not supported. Waveshare's [FAQ](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3/FAQ) calls v0.x and v1.x chips engineering samples, and one user's board of this model has a v3.2 chip. Espressif's [chip revision v3.x guide](https://documentation.espressif.com/esp32-p4-chip-revision-v3.x_user_guide_en.html) says that v1.x and v3.x chips cannot share the same firmware image, and that v3.x needs ESP-IDF 5.5.3 or later. Support for v3.x is tracked in [MicroPythonOS/MicroPythonOS#344](https://github.com/MicroPythonOS/MicroPythonOS/issues/344).
+Boards with a v3.x chip need an image of their own. Waveshare's [FAQ](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3/FAQ) calls v0.x and v1.x chips engineering samples, and one user's board of this model has a v3.2 chip. Espressif's [chip revision v3.x guide](https://documentation.espressif.com/esp32-p4-chip-revision-v3.x_user_guide_en.html) says that v1.x and v3.x chips cannot share the same firmware image, and that v3.x needs ESP-IDF 5.5.3 or later. MicroPythonOS therefore builds two images with ESP-IDF 5.5.5: `esp32p4` for v0.x and v1.x, and `esp32p4-rev3` for v3.0 to v3.99 (`./scripts/build_mpos.sh esp32p4-rev3`; CI publishes it as `MicroPythonOS_esp32p4-rev3_<version>.bin` and `.ota`). The v3.x image was tested on the v3.2 board: boot, display, touch, audio, C6 Wi-Fi and Bluetooth. The [web installer](https://install.micropythonos.com) and OSUpdate do not offer it yet, so build it from source for now; that follow-up is tracked in [MicroPythonOS/MicroPythonOS#344](https://github.com/MicroPythonOS/MicroPythonOS/issues/344).
 
 To check your board, connect it as in step 1 of [Installing](#installing) and run:
 
@@ -22,13 +22,15 @@ python3 -m esptool --chip esp32p4 chip_id
 
 esptool prints the revision when it connects. esptool v4 prints `Chip is ESP32-P4 (revision v1.3)`. esptool v5 prints a `Chip type:` line that ends with `ESP32-P4 (revision v1.3)`. esptool then warns that the ESP32-P4 has no chip ID and prints its MAC address instead. esptool v5 also notes that `chip_id` is deprecated. Both messages are expected.
 
-If your board has a v3.x chip, keep Waveshare's factory firmware on it. Do not get past the revision limit with esptool's `--force`, or by raising the limit when you build MicroPythonOS. The image is then written, but the board restarts over and over and MicroPythonOS never starts. A v3.2 board flashed this way reset in a loop with `rst:0x10 (CHIP_LP_WDT_RESET)`. Writing Waveshare's factory firmware back made it work again.
+Do not flash the `esp32p4` image on a v3.x board, and do not get past the revision limit with esptool's `--force`, or by raising the limit when you build MicroPythonOS. The image is then written, but the board restarts over and over and MicroPythonOS never starts. A v3.2 board flashed this way reset in a loop with `rst:0x10 (CHIP_LP_WDT_RESET)`. Writing Waveshare's factory firmware back made it work again. The reverse also holds: an `esp32p4-rev3` image does not start on a v1.x board.
+
+**Going back to an older release.** ESP-IDF 5.5.5 powers the P4's ECC block down after each use, and a software reset keeps that state. A board that switches from a 5.5.5-based image to a pre-5.5.5 one (an older release, or a bootloader rollback) then fails every TLS handshake until it is power-cycled. Updates only move forward, so this matters only when you deliberately downgrade.
 
 ## What works and what doesn't
 
 | Part | Status |
 |---|---|
-| ESP32-P4 chip revision | v0.x and v1.x only. v3.x is not supported. See [Chip revision](#chip-revision). |
+| ESP32-P4 chip revision | v0.x and v1.x use the `esp32p4` image; v3.x need `esp32p4-rev3`. See [Chip revision](#chip-revision). |
 | Display | Works. The panel is portrait (480x800); MicroPythonOS shows its usual landscape UI at 800x480, rotated by the ESP32-P4's pixel processing accelerator (PPA). |
 | Brightness | Works, with the brightness slider in the drawer. |
 | Touch | Works (GT911). |
@@ -57,7 +59,7 @@ The steps below use [esptool](https://docs.espressif.com/projects/esptool/en/lat
 
         python3 -m esptool --chip esp32p4 chip_id
 
-    If the revision is v3.0 or later, stop here, and do not use the web installer either. MicroPythonOS will not start on this board, and installing it would erase the board's factory firmware.
+    If the revision is v3.0 or later, install the `esp32p4-rev3` image instead of `esp32p4`. The web installer only serves `esp32p4`, so build the rev3 image from source (or take the `MicroPythonOS_esp32p4-rev3_<version>.bin` artifact from CI) and write it as below.
 
     Do not count on esptool to stop you. The release `.bin` starts with padding, not with an image header, so esptool writes it without checking the revision. esptool checks only files that start with an image header, such as the `.ota` file or a bootloader you built yourself. Up to v5.4.0, it refuses any such file built for other revisions. From v5.5.0, it refuses only a bootloader written at offset 0x2000. Either way, `--force` does not help: the image is written, but the board does not start.
 
