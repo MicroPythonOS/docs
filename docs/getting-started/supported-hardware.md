@@ -13,6 +13,7 @@ Board files are the source of truth for what the OS initializes. Alphabetical.
 | Freenove ESP32-S3 Display | ESP32-S3 | 16 MB | 8 MB | 240×320 | 2.8" | ILI9341V | FT6336G | 2 | 4-bit SDMMC | Speaker + mic | — | — | ADC |
 | fri3d 2024 | ESP32-S3 | 16 MB | 8 MB | 240×296 | 2.0" | ST7789 | — | 0 | SPI | Speaker + mic + buzzer | LSM6DSO | — | ADC |
 | fri3d 2026 | ESP32-S3 | 16 MB | 8 MB | 240×320 | 2.0" | ST7789 | CST816S | 1 | SPI | Speaker + mic + buzzer | LSM6DSO | — | Expander ADC |
+| LilyGO T-Deck / T-Deck Plus | ESP32-S3 | 16 MB | 8 MB | 320×240 | 2.8" | ST7789 | GT911 | 5 | SPI | Speaker + mic | — | — | ADC |
 | LilyGO T-Display S3 | ESP32-S3 | 16 MB | 8 MB | 170×320 | 1.9" | ST7789 | — | 0 | — | — | — | — | — |
 | LilyGO T-HMI | ESP32-S3 | 16 MB | 8 MB | 240×320 | 2.8" | ST7789 | XPT2046 | 1 | SDMMC | — | — | — | ADC |
 | LilyGO T-Watch S3 Plus | ESP32-S3 | 16 MB | 8 MB | 240×240 | 1.3" | ST7789 | FT6x36 | 2 | — | Speaker + mic | BMA423 | — | AXP2101 |
@@ -49,6 +50,7 @@ number of touch points the controller reports; `0` means no touchscreen.
 - [Fri3d Camp 2024 Badge](https://fri3d.be/badge/2024/): Fully Supported (including Communicator Add-On)
 - [Fri3d Camp 2026 Badge](https://fri3d.be/badge/2026/): Fully Supported (including Communicator Add-On)
 - [Freenove ESP32-S3 Display](https://github.com/Freenove/Freenove_ESP32_S3_Display): Fully Supported
+- [LilyGo T-Deck / T-Deck Plus](https://github.com/Xinyuan-LilyGO/T-Deck): Fully Supported
 - [LilyGo T-Display S3](https://lilygo.cc/products/t-display-s3): Fully Supported
 - [LilyGo T-HMI](https://lilygo.cc/en-us/products/t-hmi): Fully Supported
 - [LilyGo T-Watch S3 Plus](https://lilygo.cc/products/t-watch-s3-plus): Fully Supported

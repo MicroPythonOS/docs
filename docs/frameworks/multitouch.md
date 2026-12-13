@@ -14,6 +14,7 @@ it.
 | Freenove ESP32-S3 Display | FT6336G | 2 |
 | fri3d 2024 | none — keypad only | 0 |
 | fri3d 2026 | CST816S | 1 — no multi-touch |
+| LilyGO T-Deck / T-Deck Plus | GT911 | 5 |
 | LilyGO T-Display S3 | none — keypad only | 0 |
 | LilyGO T-HMI | XPT2046 | 1 — no multi-touch |
 | LilyGO T-Watch S3 Plus | FT6x36 | 2 |
