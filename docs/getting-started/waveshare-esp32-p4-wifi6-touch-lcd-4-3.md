@@ -43,7 +43,7 @@ Do not flash the `esp32p4` image on a v3.x board, and do not get past the revisi
 | USB host (USB OTG port) | Not supported. MicroPythonOS builds USB host support for the ESP32-S3 only. |
 | Battery | The board has a connector for a lithium battery, but MicroPythonOS does not read the battery level on this board. |
 | Accelerometer and gyroscope | The board has none. |
-| Bluetooth | Not tested with MicroPythonOS on this board. |
+| Bluetooth | Works, through the C6: starting, advertising, scanning and switching it off and on again. Each start asks the C6 for its esp_hosted version, which C6 firmware older than 2.5.2 does not answer, so there every start waits up to 1 s (see [the C6 firmware](#the-c6-firmware)). Starting Bluetooth while the C6 is busy scanning for Wi-Fi can time out once; the next attempt starts it. |
 
 ## Installing
 
