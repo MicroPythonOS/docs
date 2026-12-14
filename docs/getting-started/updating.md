@@ -51,6 +51,12 @@ esp32s3 device first installed before 0.22.0, the two OTA slots are at
 python3 -m esptool --chip esp32s3 write_flash 0x20000 MicroPythonOS_esp32s3_0.17.3.ota
 ```
 
+If the device *is* online, you don't need esptool at all: serve the `.ota`
+from any host and let the running OS install it into the inactive slot (see
+[Installing an OTA image over WiFi](../os-development/installing-on-esp32.md#installing-an-ota-image-over-wifi-no-bootloader)).
+That is also how a development build is tested without entering bootloader
+mode.
+
 This writes the same bytes an OTA update would, so the storage partition
 is left alone — but it is an advanced action: the offsets differ per
 board/build, and writing to the wrong offset can corrupt the device's

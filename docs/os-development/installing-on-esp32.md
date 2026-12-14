@@ -74,6 +74,30 @@ But if you need to install a version that's not available there, or you built yo
     ```
     </pre>
 
+## Installing an OTA image over WiFi (no bootloader)
+
+A built or downloaded `.ota` (the app-slot image, not the full 16 MB `.bin`)
+can be installed by the OS that is already running, without bootloader mode
+or a button dance:
+
+```bash
+python3 scripts/mpos_controller.py ota-install \
+    http://192.168.1.232:8768/MicroPythonOS_esp32s3_0.24.0.ota \
+    --serial-port /dev/ttyACM0 --no-reset \
+    --wifi-ssid <ssid> --wifi-password <password>
+```
+
+The updater writes the inactive OTA slot, switches the boot partition and
+reboots. Apps, preferences and the storage partition survive, and an image of
+the version that is already running is accepted (the updater does not compare
+versions), which is what makes CI artifacts testable. `--no-restart` writes the
+slot and leaves the current image running.
+
+The image must fit the inactive partition with the 4 KB block padding the
+updater adds (on the ESP32-S3 the slot is 3,670,016 bytes). Bootloader,
+partition-table and other full-flash changes still need the `.bin` and
+step 2 above.
+
 ## Notes
 
 - Ensure your ESP32 is compatible (see [Supported Hardware](../getting-started/supported-hardware.md)). If it's not, then you might need the [Porting Guide](../os-development/porting-guide.md).
