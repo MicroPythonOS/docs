@@ -58,8 +58,8 @@ and creates a [draft release](https://github.com/MicroPythonOS/MicroPythonOS/rel
 whose body already holds the `<version>` section from `CHANGELOG.md` followed by
 GitHub's generated notes, and fails if either part is missing. Check that all
 expected assets are present: `esp32`, `esp32s3`, `esp32-small`,
-`esp32s3-unphone`, `esp32p4` (`.bin` and `.ota`), the desktop builds and
-`MicroPythonOS_web_<version>.zip`.
+`esp32s3-unphone`, `esp32p4`, `esp32p4-rev3` (`.bin` and `.ota`), the desktop
+builds and `MicroPythonOS_web_<version>.zip`.
 
 **Test the draft release**
 
@@ -112,9 +112,11 @@ MicroPythonOS releases; rebuild them now or after the next steps.
 The [updates repo](https://github.com/MicroPythonOS/updates) keeps the metadata
 in `osupdate*.json`. It is a GitHub archive: the live
 updates.micropythonos.com server is updated by rsyncing it (see its README).
-Most board files are **symlinks** to the three real files
+Most board files are **symlinks** to one of the real files
 `osupdate_esp32.json`, `osupdate_esp32s3.json` and `osupdate_esp32p4.json`;
 edit the real files (and any regular board file that is not a symlink).
+`osupdate_esp32p4-rev3.json` is a real file too, and needs no symlinks: OSUpdate
+asks for it by that name on every ESP32-P4 of chip revision v3.x.
 
 The whole step is automated from the published release:
 
@@ -123,8 +125,8 @@ python3 scripts/release_metadata.py <version> --updates-only --commit --push
 ```
 
 It downloads the `.ota` assets from the GitHub release, copies them into
-`updates/releases/<target>/` (`esp32`, `esp32s3`, `esp32p4`) and sets
-`version`, `download_url` and `changelog` in the three real JSON files (the
+`updates/releases/<target>/` (`esp32`, `esp32s3`, `esp32p4`, `esp32p4-rev3`) and
+sets `version`, `download_url` and `changelog` in the four real JSON files (the
 changelog is the `<version>` section of `CHANGELOG.md`, escaped like
 `scripts/changelog_to_json.sh` does). Without `--commit --push` it only
 prepares the working copies so the diff can be reviewed first.
@@ -148,7 +150,7 @@ It downloads the `.bin` assets from the GitHub release, copies them into
 `install/firmware_images/<target>/`, writes the current
 `manifests/<target>/MicroPythonOS_<target>_<major.minor>.x.json` (older
 `<major.minor>.x` manifests stay frozen for "Show old releases") and updates
-`index.html`: the three current entries, a block for the previous release at
+`index.html`: the four current entries, a block for the previous release at
 the top of "Show old releases" when the minor version changes, and the fallback
 `esp-web-install-button manifest=`.
 

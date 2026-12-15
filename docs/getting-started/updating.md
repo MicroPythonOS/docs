@@ -57,6 +57,10 @@ from any host and let the running OS install it into the inactive slot (see
 That is also how a development build is tested without entering bootloader
 mode.
 
+Write the slot that the device is running from (the snippet below shows
+it). esptool does not change which slot the device starts, so in the other
+slot the new version would not run.
+
 This writes the same bytes an OTA update would, so the storage partition
 is left alone — but it is an advanced action: the offsets differ per
 board/build, and writing to the wrong offset can corrupt the device's
@@ -66,11 +70,12 @@ The offsets depend on the partition table on the device, not on the
 version you write. From 0.22.0, the full images use a different table: on
 an esp32s3 device installed with one, the two OTA slots are at `0x10000`
 and `0x390000`. Over-the-air updates keep the table that a device already
-has. To see the slots on your device, run this in its REPL and look for
-`ota_0` and `ota_1`:
+has. To see the slots on your device, run this in its REPL. It lists
+`ota_0` and `ota_1`, and then the one that is running:
 
 ```python
 import esp32
 for p in esp32.Partition.find(esp32.Partition.TYPE_APP):
     print(p.info()[4], hex(p.info()[2]))
+print("running:", esp32.Partition(esp32.Partition.RUNNING).info()[4])
 ```
