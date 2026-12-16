@@ -10,9 +10,9 @@ The rest of the hardware: a microSD slot on SDIO 3.0, a 2-lane MIPI-CSI camera c
 
 ## Chip revision
 
-MicroPythonOS releases 0.20.0 to 0.24.0 run only on an ESP32-P4 of chip revision v0.x or v1.x. Their `esp32p4` images are built with ESP-IDF 5.5.1, which supports revisions v0.0 to v1.99. The main branch also builds its `esp32p4` image with ESP-IDF 5.5.1. The board MicroPythonOS support was developed on has revision v1.3.
+MicroPythonOS releases 0.20.0 to 0.24.0 run only on an ESP32-P4 of chip revision v0.x or v1.x. Their `esp32p4` images are built with ESP-IDF 5.5.1, which supports revisions v0.0 to v1.99. From 0.25.0, both ESP32-P4 images are built with ESP-IDF 5.5.5, and 0.25.0 is the first release that runs on v3.x chips. The board MicroPythonOS support was developed on has revision v1.3.
 
-Boards with a v3.x chip need an image of their own. Waveshare's [FAQ](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3/FAQ) calls v0.x and v1.x chips engineering samples, and one user's board of this model has a v3.2 chip. Espressif's [chip revision v3.x guide](https://documentation.espressif.com/esp32-p4-chip-revision-v3.x_user_guide_en.html) says that v1.x and v3.x chips cannot share the same firmware image, and that v3.x needs ESP-IDF 5.5.3 or later. MicroPythonOS therefore builds two images with ESP-IDF 5.5.5: `esp32p4` for v0.x and v1.x, and `esp32p4-rev3` for v3.0 to v3.99 (`./scripts/build_mpos.sh esp32p4-rev3`; CI publishes it as `MicroPythonOS_esp32p4-rev3_<version>.bin` and `.ota`). The v3.x image was tested on the v3.2 board: boot, display, touch, audio, C6 Wi-Fi and Bluetooth. The [web installer](https://install.micropythonos.com) and OSUpdate do not offer it yet, so build it from source for now; that follow-up is tracked in [MicroPythonOS/MicroPythonOS#344](https://github.com/MicroPythonOS/MicroPythonOS/issues/344).
+Boards with a v3.x chip need an image of their own. Waveshare's [FAQ](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3/FAQ) calls v0.x and v1.x chips engineering samples, and one user's board of this model has a v3.2 chip. Espressif's [chip revision v3.x guide](https://documentation.espressif.com/esp32-p4-chip-revision-v3.x_user_guide_en.html) says that v1.x and v3.x chips cannot share the same firmware image, and that v3.x needs ESP-IDF 5.5.3 or later. MicroPythonOS therefore builds two images with ESP-IDF 5.5.5: `esp32p4` for v0.x and v1.x, and `esp32p4-rev3` for v3.0 to v3.99 (`./scripts/build_mpos.sh esp32p4-rev3`; CI publishes it as `MicroPythonOS_esp32p4-rev3_<version>.bin` and `.ota`). The v3.x image was tested on the v3.2 board: boot, display, touch, audio, C6 Wi-Fi, Bluetooth and OSUpdate. Starting with 0.25.0, OSUpdate and the [web installer](https://install.micropythonos.com) offer both images: OSUpdate asks the update server for the rev3 file on a v3.x board, and the installer lists a separate ESP32-P4 rev3 entry. Releases up to 0.24.0 have no rev3 image, so on those build it from source.
 
 To check your board, connect it as in step 1 of [Installing](#installing) and run:
 
@@ -24,7 +24,7 @@ esptool prints the revision when it connects. esptool v4 prints `Chip is ESP32-P
 
 Do not flash the `esp32p4` image on a v3.x board, and do not get past the revision limit with esptool's `--force`, or by raising the limit when you build MicroPythonOS. The image is then written, but the board restarts over and over and MicroPythonOS never starts. A v3.2 board flashed this way reset in a loop with `rst:0x10 (CHIP_LP_WDT_RESET)`. Writing Waveshare's factory firmware back made it work again. The reverse also holds: an `esp32p4-rev3` image does not start on a v1.x board.
 
-**Going back to an older release.** ESP-IDF 5.5.5 powers the P4's ECC block down after each use, and a software reset keeps that state. A board that switches from a 5.5.5-based image to a pre-5.5.5 one (an older release, or a bootloader rollback) then fails every TLS handshake until it is power-cycled. Updates only move forward, so this matters only when you deliberately downgrade.
+**Going back to an older release.** ESP-IDF 5.5.5 powers the P4's ECC block down after each use, and a software reset keeps that state. A board that switches from a 5.5.5-based image to a pre-5.5.5 one (an older release, or a bootloader rollback) then fails every TLS handshake until it is power-cycled. Updates only move forward, so this happens when you deliberately downgrade, or if a newly installed image resets before the launcher starts and the bootloader rolls back to the previous release. A power cycle restores TLS.
 
 ## What works and what doesn't
 
@@ -36,7 +36,7 @@ Do not flash the `esp32p4` image on a v3.x board, and do not get past the revisi
 | Touch | Works (GT911). |
 | Speaker | Works: ES8311 codec and the on-board amplifier, on the speaker connector. |
 | Wi-Fi | Works, through the C6. Read [the C6 firmware](#the-c6-firmware) and [Wi-Fi on channels 6 to 9](#known-issue-wi-fi-on-channels-6-to-9). |
-| OS updates | The update server has an entry for this board, so the OSUpdate app checks for new releases. Not tested on this board yet. See [Updating](#updating). |
+| OS updates | The update server has an entry for this board, so the OSUpdate app checks for new releases; a v3.x board gets the `esp32p4-rev3` image from 0.25.0 on. Tested on v1.3 and v3.2 boards with the 0.25.0 builds. See [Updating](#updating). |
 | Microphones | Not supported. They go through a separate ES7210 chip, which MicroPythonOS does not set up on this board. |
 | TF (microSD) card slot | Hardware present (SDIO 3.0, 4-bit), not supported. The card is powered from the ESP32-P4's internal LDO channel 4, and `machine.SDCard` does not switch it on. ESP-IDF examples do it with `sd_pwr_ctrl_new_on_chip_ldo()`, which MicroPython has no equivalent for, so the card cannot be mounted yet. |
 | Camera (MIPI-CSI) | Works with the OV5647 module in SKU 33875: live preview (480x480 by default), a picture saved as JPEG through the ESP32-P4's hardware encoder (about 30 KB in 0.2 s, where the raw frame is 461 KB), mirror, flip and QR scanning. The connector is on both versions: 2-lane MIPI-CSI, 15-pin, 0.5 mm pitch. The camera is registered only when the sensor answers at I2C address 0x36, so SKU 33874 (no module) starts without one. First in 0.25.0. |
@@ -49,7 +49,7 @@ Do not flash the `esp32p4` image on a v3.x board, and do not get past the revisi
 
 The firmware for this board is the `esp32p4` build: the file `MicroPythonOS_esp32p4_<version>.bin` on the [releases page](https://github.com/MicroPythonOS/MicroPythonOS/releases), first in 0.20.0. It is a full flash image, written at offset 0. From 0.22.0, it fills the whole 32 MB flash, including a storage partition with preloaded apps and sample files.
 
-The [web installer](https://install.micropythonos.com) has the ESP32-P4 build. Installing with it has not been tested on this board yet. The installer does not check the chip revision. So first do steps 1 and 2 below with esptool, and step 3 if you want a backup of the factory firmware. Then install with the web installer. On a first install, select **Erase device** when it asks. It clears the factory firmware's data, as `--erase-all` does in step 4 below.
+The [web installer](https://install.micropythonos.com) has the ESP32-P4 builds, each labeled with the chip revisions it is for (the `esp32p4` one for v0.x and v1.x, `esp32p4-rev3` for v3.x). Installing with it has not been tested on this board yet. The installer cannot check the chip revision itself. So first do steps 1 and 2 below with esptool, and step 3 if you want a backup of the factory firmware. Then select the entry that matches your chip and install with the web installer. On a first install, select **Erase device** when it asks. It clears the factory firmware's data, as `--erase-all` does in step 4 below.
 
 The steps below use [esptool](https://docs.espressif.com/projects/esptool/en/latest/esp32p4/). In the commands, `-b 921600` sets a faster serial speed than esptool's default.
 
@@ -59,7 +59,7 @@ The steps below use [esptool](https://docs.espressif.com/projects/esptool/en/lat
 
         python3 -m esptool --chip esp32p4 chip_id
 
-    If the revision is v3.0 or later, install the `esp32p4-rev3` image instead of `esp32p4`. The web installer only serves `esp32p4`, so build the rev3 image from source (or take the `MicroPythonOS_esp32p4-rev3_<version>.bin` artifact from CI) and write it as below.
+    If the revision is v3.0 or later, install the `esp32p4-rev3` image instead of `esp32p4`. From 0.25.0 it is on the releases page and in the web installer; for an older release, build it with `./scripts/build_mpos.sh esp32p4-rev3` (or take the `MicroPythonOS_esp32p4-rev3_<version>.bin` artifact from CI) and write it as below.
 
     Do not count on esptool to stop you. The release `.bin` starts with padding, not with an image header, so esptool writes it without checking the revision. esptool checks only files that start with an image header, such as the `.ota` file or a bootloader you built yourself. Up to v5.4.0, it refuses any such file built for other revisions. From v5.5.0, it refuses only a bootloader written at offset 0x2000. Either way, `--force` does not help: the image is written, but the board does not start.
 
@@ -81,13 +81,13 @@ The steps below use [esptool](https://docs.espressif.com/projects/esptool/en/lat
 
 ## Updating
 
-Use the OSUpdate app, as on the other boards. See [Updating](updating.md). Updating with the OSUpdate app has not been tested on this board yet.
+Use the OSUpdate app, as on the other boards. See [Updating](updating.md). From 0.25.0, a v3.x board asks the update server for the `esp32p4-rev3` image instead of `esp32p4`. OSUpdate was tested on both a v1.3 and a v3.2 board with the 0.25.0 builds.
 
-For a manual offline update, also described there, use the `MicroPythonOS_esp32p4_<version>.ota` file from the releases page. Where the two OTA slots are depends on the image the board was installed with: at `0x10000` and `0x410000` after installing the 0.22.0 `.bin`, and at `0x20000` and `0x420000` after installing a 0.20.x or 0.21.x `.bin`. Updating with the OSUpdate app does not move them, so a board installed with 0.21.x keeps the older offsets on 0.22.0.
+For a manual offline update, also described there, use the `MicroPythonOS_esp32p4_<version>.ota` file from the releases page, or `MicroPythonOS_esp32p4-rev3_<version>.ota` on a v3.x board. Where the two OTA slots are depends on the image the board was installed with: at `0x10000` and `0x410000` after installing the 0.22.0 `.bin`, and at `0x20000` and `0x420000` after installing a 0.20.x or 0.21.x `.bin`. Updating with the OSUpdate app does not move them, so a board installed with 0.21.x keeps the older offsets on 0.22.0.
 
 ## The C6 firmware
 
-The C6 firmware should be updated. On the board MicroPythonOS support was developed on, the C6 came with ESP-Hosted firmware older than version 1.4.7. MicroPythonOS's `esp32p4` build uses ESP-Hosted 2.7.0 on the ESP32-P4 side.
+The C6 firmware should be updated. On the board MicroPythonOS support was developed on, the C6 came with ESP-Hosted firmware older than version 1.4.7. MicroPythonOS's ESP32-P4 builds use ESP-Hosted 2.7.0 on the ESP32-P4 side.
 
 Why it matters:
 

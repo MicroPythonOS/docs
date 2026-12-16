@@ -58,8 +58,8 @@ and creates a [draft release](https://github.com/MicroPythonOS/MicroPythonOS/rel
 whose body already holds the `<version>` section from `CHANGELOG.md` followed by
 GitHub's generated notes, and fails if either part is missing. Check that all
 expected assets are present: `esp32`, `esp32s3`, `esp32-small`,
-`esp32s3-unphone`, `esp32p4` (`.bin` and `.ota`), the desktop builds and
-`MicroPythonOS_web_<version>.zip`.
+`esp32s3-unphone`, `esp32p4`, `esp32p4-rev3` (each `.bin` and `.ota`), the
+desktop builds and `MicroPythonOS_web_<version>.zip`.
 
 **Test the draft release**
 
@@ -115,6 +115,9 @@ updates.micropythonos.com server is updated by rsyncing it (see its README).
 Most board files are **symlinks** to the three real files
 `osupdate_esp32.json`, `osupdate_esp32s3.json` and `osupdate_esp32p4.json`;
 edit the real files (and any regular board file that is not a symlink).
+An ESP32-P4 of chip revision v3.x has the same hardware id as a v0.x/v1.x
+board, so OSUpdate on it asks for its own regular file,
+`osupdate_esp32p4-rev3.json`, instead.
 
 The whole step is automated from the published release:
 
@@ -123,11 +126,13 @@ python3 scripts/release_metadata.py <version> --updates-only --commit --push
 ```
 
 It downloads the `.ota` assets from the GitHub release, copies them into
-`updates/releases/<target>/` (`esp32`, `esp32s3`, `esp32p4`) and sets
-`version`, `download_url` and `changelog` in the three real JSON files (the
-changelog is the `<version>` section of `CHANGELOG.md`, escaped like
+`updates/releases/<target>/` (`esp32`, `esp32s3`, `esp32p4`, `esp32p4-rev3`)
+and sets `version`, `download_url` and `changelog` in the four real JSON files
+(the changelog is the `<version>` section of `CHANGELOG.md`, escaped like
 `scripts/changelog_to_json.sh` does). Without `--commit --push` it only
-prepares the working copies so the diff can be reviewed first.
+prepares the working copies so the diff can be reviewed first. Releases before
+0.25.0 have no `esp32p4-rev3` files; running it for one of them fails and lists
+the missing files, so it can no longer republish those.
 
 - Run `../upload_updates.sh` from the parent folder (one level up). It rsyncs with
   `--delete`, so run it from the working copy that has all previous `.ota`
@@ -148,9 +153,11 @@ It downloads the `.bin` assets from the GitHub release, copies them into
 `install/firmware_images/<target>/`, writes the current
 `manifests/<target>/MicroPythonOS_<target>_<major.minor>.x.json` (older
 `<major.minor>.x` manifests stay frozen for "Show old releases") and updates
-`index.html`: the three current entries, a block for the previous release at
+`index.html`: the four current entries, a block for the previous release at
 the top of "Show old releases" when the minor version changes, and the fallback
-`esp-web-install-button manifest=`.
+`esp-web-install-button manifest=`. The two ESP32-P4 entries say which chip
+revisions they are for, because the installer cannot tell them apart; the
+`esp32p4-rev3` entry is added automatically on the first release that has it.
 
 - Run `../upload_install.sh` from the parent folder (one level up).
 - Verify: `curl -s https://install.micropythonos.com/manifests/esp32s3/MicroPythonOS_esp32s3_<major.minor>.x.json`.
