@@ -51,8 +51,10 @@ display that a serial-only check would miss.
 - The factory `.bin` of the **previous** release on the host. For 0.21.0 that is
   `MicroPythonOS_esp32s3_0.20.0.bin`.
 - The updates server (or `tmp/ota_*/json` rollout) already serving the target
-  release. The script reads `osupdate_<hardware_id>.json` and checks that its
-  `version` matches `--target-version` before touching the device.
+  release. The script reads the file the device asks for,
+  `osupdate_<hardware_id>.json` (`osupdate_esp32p4-rev3.json` on an ESP32-P4 of
+  chip revision v3.x), and checks that its `version` matches
+  `--target-version` before it starts the update.
 - Host packages: `esptool`, `pyserial`.
 - For webcam checks: `ffmpeg`, `v4l-utils`, `numpy` and
   `opencv-python-headless`.
@@ -218,7 +220,8 @@ and record the About screens before and after each update:
 
 - **No notification**: confirm the device has an IP, then check that
   `https://updates.micropythonos.com/osupdate_<hardware_id>.json` serves the
-  target version. The boot service waits 90 s after boot before checking. Use
+  target version (on an ESP32-P4 of chip revision v3.x, the file is
+  `osupdate_esp32p4-rev3.json`). The boot service waits 90 s after boot before checking. Use
   `--force-check` only to separate a boot-service problem from a networking
   problem; a release gate should pass without it.
 - **Wrong version offered**: the `updates` repo was not rolled over, or the

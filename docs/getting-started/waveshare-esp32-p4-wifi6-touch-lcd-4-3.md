@@ -83,7 +83,9 @@ The steps below use [esptool](https://docs.espressif.com/projects/esptool/en/lat
 
 Use the OSUpdate app, as on the other boards. See [Updating](updating.md). From 0.25.0, a v3.x board asks the update server for the `esp32p4-rev3` image instead of `esp32p4`. OSUpdate was tested on both a v1.3 and a v3.2 board with the 0.25.0 builds.
 
-For a manual offline update, also described there, use the `MicroPythonOS_esp32p4_<version>.ota` file from the releases page, or `MicroPythonOS_esp32p4-rev3_<version>.ota` on a v3.x board. Where the two OTA slots are depends on the image the board was installed with: at `0x10000` and `0x410000` after installing the 0.22.0 `.bin`, and at `0x20000` and `0x420000` after installing a 0.20.x or 0.21.x `.bin`. Updating with the OSUpdate app does not move them, so a board installed with 0.21.x keeps the older offsets on 0.22.0.
+If you built the v3.x image yourself before 0.25.0, OSUpdate may still offer it the `esp32p4` image. It downloads that image, cannot switch to it, and says "Update is invalid". The board keeps running the version it has, and trying again does not help. Update such a board once by hand with the `MicroPythonOS_esp32p4-rev3_<version>.ota` file, as described below.
+
+For a manual offline update, also described there, use the `MicroPythonOS_esp32p4_<version>.ota` file from the releases page, or `MicroPythonOS_esp32p4-rev3_<version>.ota` on a v3.x board. Write it to the slot the board is running from; [Updating](updating.md#advanced-manual-offline-update) has a REPL snippet that shows it. Where the two OTA slots are depends on the image the board was installed with: at `0x10000` and `0x410000` after installing the 0.22.0 `.bin`, and at `0x20000` and `0x420000` after installing a 0.20.x or 0.21.x `.bin`. Updating with the OSUpdate app does not move them, so a board installed with 0.21.x keeps the older offsets on 0.22.0.
 
 ## The C6 firmware
 
