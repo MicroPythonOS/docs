@@ -80,6 +80,7 @@ nav:
       - Multi-touch: frameworks/multitouch.md
       - NotificationManager: frameworks/notification-manager.md
       - NumberFormat: frameworks/number-format.md
+      - PowerManager: frameworks/power-manager.md
       - Preferences: frameworks/preferences.md
       - SDCardManager: frameworks/sdcard-manager.md
       - SensorManager: frameworks/sensor-manager.md
