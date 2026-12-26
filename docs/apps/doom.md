@@ -1,8 +1,9 @@
 # Doom
 
-Doom (the shareware episode, *Knee-Deep in the Dead*) runs on ESP32-S3 badges
-and on the desktop from one package, `com.micropythonos.doom`. It is not
-preinstalled: install it from the App Store or [BadgeHub](badgehub.md).
+Doom (the shareware episode, *Knee-Deep in the Dead*) runs on ESP32-S3 and
+ESP32-P4 badges and on the desktop from one package,
+`com.micropythonos.doom`. It is not preinstalled: install it from the App Store
+or [BadgeHub](badgehub.md).
 
 One package carries both engines and the installer keeps only the one the
 device can run:
@@ -10,21 +11,26 @@ device can run:
 | Host | Engine file | How it runs |
 |------|-------------|-------------|
 | ESP32-S3 badge | `esp32s3.xip` | flash-resident core, mapped from a littlefs2e extent and executed from flash through the cache |
+| ESP32-P4 badge | `module_rv32imc.mpy` | MicroPython native module, mapped into PSRAM and executed from there; one build for both chip revisions |
 | x86-64 desktop | `module_x64.mpy` | MicroPython native module |
 
-The badge engine is too large for the available **internal** executable RAM,
-so the shipping app uses a flash-resident core: the App Store writes it into a
-contiguous extent at install time, a preloaded factory image already carries it
-as one, and the loader maps it where it was linked. There is no first-launch
-conversion in either case; only a copy that was sideloaded as an ordinary file
-is converted once (with a "Preparing engine" screen, after defragmenting room
-for it). A MicroPythonOS with the PSRAM native loader can also run a
-sideloaded Xtensa natmod (`module_xtensawin.mpy`) on a MaTouch. That is an
-explicit demo choice, not a second shipping path: the chooser is not part of
-the AppStore manifest, stores no preference, and never falls back silently.
-The core remains the default badge engine. The natmod allocates its zone per
-session from C heap and frees it on stop, so leaving the demo does not leak
-the block into the next launch.
+The ESP32-S3 engine is too large for the available **internal** executable
+RAM, so its shipping app uses a flash-resident core: the App Store writes it
+into a contiguous extent at install time, a preloaded factory image already
+carries it as one, and the loader maps it where it was linked. There is no
+first-launch conversion in either case; only a copy that was sideloaded as an
+ordinary file is converted once (with a "Preparing engine" screen, after
+defragmenting room for it). A MicroPythonOS with the PSRAM native loader can
+also run a sideloaded Xtensa natmod (`module_xtensawin.mpy`) on a MaTouch.
+That is an explicit demo choice, not a second shipping path: the chooser is
+not part of the AppStore manifest, stores no preference, and never falls back
+silently. The core remains the default ESP32-S3 badge engine. The natmod
+allocates its zone per session from C heap and frees it on stop, so leaving the
+demo does not leak the block into the next launch.
+
+The ESP32-P4 has no core build and runs the engine as a MicroPython native
+module instead: the firmware maps the `rv32imc` module executable in PSRAM
+(`0.24.0` or newer). One module serves both ESP32-P4 chip revisions.
 
 The shareware WAD ships deflated as `doom1.wad.zip` and is unpacked into RAM at
 each launch (PSRAM is volatile) - nothing is ever written to storage. The
@@ -37,10 +43,12 @@ file instead and skips the unpack.
 
 ## Requirements
 
-- A badge needs a MicroPythonOS with littlefs2e extent support: the app checks
-  for it and says "Doom needs a newer MicroPythonOS" instead of failing
-  silently. The package is listed for ESP32-S3 and x64; there is no engine for
-  the P4, classic ESP32, ARM64 or the web build yet.
+- An ESP32-S3 badge needs a MicroPythonOS with littlefs2e extent support: the
+  app checks for it and says "Doom needs a newer MicroPythonOS" instead of
+  failing silently. The package is listed for ESP32-S3 and ESP32-P4 badges and
+  x64 desktops; there is no engine for classic ESP32, ARM64 or the web build
+  yet. The ESP32-P4 module needs MicroPythonOS 0.24.0 or newer (0.25.0 or newer
+  on a v3.x chip) and works on both chip revisions.
 - Sound needs an i2s output. On a piezo-only board Doom is silent on purpose:
   11 kHz broadband effects through a resonator are a screech.
 
