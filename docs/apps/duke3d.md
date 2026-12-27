@@ -25,7 +25,9 @@ into a buffer outside MicroPython's garbage collector at each launch (1.7 MB);
 nothing is written to storage. The core reads it through the ABI. On an
 ESP32-S3 the engine's own task runs on core 0 while the activity presents its
 frames on the MicroPython task, at **19–23 fps**. The ESP32-P4 native module
-runs on the MicroPython task, and its frame rate has not been measured yet.
+runs on the MicroPython task; on a Waveshare v3.2 board it ran at about
+**37–43 fps**, including the app's hands-free selftest (walking, strafing,
+firing and the menu).
 
 ## Why the ESP32-S3 badge uses XIP
 
@@ -75,10 +77,13 @@ running into a missing map.
   task stack. There is no compatibility path for older firmware: the framework
   API is not frozen (API level 0), and the loader simply refuses the core on a
   host that is older than it.
-- An ESP32-P4 badge needs MicroPythonOS 0.24.0 or newer for the PSRAM
-  native-module loader (0.25.0 or newer on a v3.x chip). It runs the module
-  instead of the core, so it needs neither littlefs2e extents nor the core's
-  0.23.0 ABI.
+- An ESP32-P4 badge needs a MicroPythonOS newer than 0.25.0: 0.25.0's
+  MicroPython task stack on the ESP32-P4 is 24 KiB, and the engine's CON
+  compiler overflows it at launch (a stack protection fault in `mp_task`). The
+  release after 0.25.0 uses a 48 KiB ESP32-P4 task stack, the same size the
+  ESP32-S3 core's worker task already needs. The module is the same on both
+  ESP32-P4 chip revisions, and it runs instead of the core, so it needs
+  neither littlefs2e extents nor the core's 0.23.0 ABI.
 - Duke needs about 7 MB of PSRAM for the three big blocks it keeps at once:
   the inflated GRP (1.7 MB), the engine arena (1.9 MB) and its heap (3 MB on a
   fresh boot, 1 MB when PSRAM is fragmented). The tile cache is sized from the

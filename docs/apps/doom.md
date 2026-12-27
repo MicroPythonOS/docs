@@ -30,7 +30,8 @@ demo does not leak the block into the next launch.
 
 The ESP32-P4 has no core build and runs the engine as a MicroPython native
 module instead: the firmware maps the `rv32imc` module executable in PSRAM
-(`0.24.0` or newer). One module serves both ESP32-P4 chip revisions.
+(`0.24.0` or newer). One module serves both ESP32-P4 chip revisions. On a
+Waveshare v3.2 board it ran at about **25–36 fps**.
 
 The shareware WAD ships deflated as `doom1.wad.zip` and is unpacked into RAM at
 each launch (PSRAM is volatile) - nothing is ever written to storage. The
@@ -48,7 +49,8 @@ file instead and skips the unpack.
   failing silently. The package is listed for ESP32-S3 and ESP32-P4 badges and
   x64 desktops; there is no engine for classic ESP32, ARM64 or the web build
   yet. The ESP32-P4 module needs MicroPythonOS 0.24.0 or newer (0.25.0 or newer
-  on a v3.x chip) and works on both chip revisions.
+  on a v3.x chip) and works on both chip revisions; it was run on a v3.2
+  board.
 - Sound needs an i2s output. On a piezo-only board Doom is silent on purpose:
   11 kHz broadband effects through a resonator are a screech.
 
