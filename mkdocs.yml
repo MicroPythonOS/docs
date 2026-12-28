@@ -64,6 +64,7 @@ nav:
       - AppManager: frameworks/app-manager.md
       - AudioManager: frameworks/audiomanager.md
       - BatteryManager: frameworks/battery-manager.md
+      - BLEManager: frameworks/ble-manager.md
       - BuildInfo: frameworks/build-info.md
       - CameraManager: frameworks/camera-manager.md
       - ConnectivityManager: frameworks/connectivity-manager.md
