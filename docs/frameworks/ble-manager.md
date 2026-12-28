@@ -41,7 +41,7 @@ BLEManager.unregister_irq(handler)
 
 `register_irq()` adds a listener without replacing other listeners; each handler is isolated so an exception in one does not stop the others. All event constants match the MicroPython `bluetooth` module (`IRQ_SCAN_RESULT`, `IRQ_SCAN_DONE`, `IRQ_CENTRAL_CONNECT`, `IRQ_CENTRAL_DISCONNECT`, `IRQ_GATTS_WRITE`, `IRQ_GATTC_*`, ...).
 
-Transient NimBLE buffers are copied before handlers run: `addr` and `adv_data` on scan results, `payload` on notifications/reads, and UUIDs are rebuilt as `bluetooth.UUID` objects on hardware (or kept as bytes in simulation). For return-value events (`IRQ_GATTS_READ_REQUEST`, `IRQ_L2CAP_ACCEPT`, `IRQ_L2CAP_CONNECT`, `IRQ_GET_SECRET`, `IRQ_SET_SECRET`) the first non-`None` return value from the handlers is returned to NimBLE.
+Transient NimBLE buffers are copied before handlers run: `addr` and `adv_data` on scan results, `payload` on notifications/reads, and UUIDs are rebuilt as `bluetooth.UUID` objects on hardware (or kept as bytes in simulation). For return-value events (`IRQ_GATTS_READ_REQUEST`, `IRQ_L2CAP_ACCEPT`, `IRQ_GET_SECRET`, `IRQ_SET_SECRET`) the first non-`None` return value from the handlers is returned to NimBLE.
 
 The GATT server/client dispatch and the recursion guard happen inside the manager; apps only need to listen to the events they care about.
 
@@ -115,7 +115,7 @@ server.notify(conn_handle, handles[0][1], b"hello")
 - `register()` returns the handles as a tuple of tuples and is idempotent. Before reusing cached handles it probes the hardware; if NimBLE was power-cycled behind the manager's back the probe fails, the stale handles are dropped and the services are registered again.
 - `on_write(callback, value_handle=None)` routes by handle and falls back to the default callback. The callback receives `(conn_handle, value_handle, value)` with the value already read from the GATT table.
 - `on_read(callback, value_handle=None)` runs on `IRQ_GATTS_READ_REQUEST`. Returning `bytes` writes the value and answers status 0; returning an `int` passes that status back to NimBLE.
-- `read()`, `write()`, `notify()`, `indicate()` and `set_buffer()` are thin helpers over the GATT table. `is_registered()` reports whether the server is currently registered.
+- `read()`, `write(value_handle, data, send_update=False)`, `notify()`, `indicate()` and `set_buffer()` are thin helpers over the GATT table. `is_registered()` reports whether the server is currently registered.
 - `deactivate()` clears the server's callbacks because the handles are no longer valid; set them again when reactivating. Service definitions stay until `remove_owner(owner_tag)` removes them before registration.
 
 ## GATT client
@@ -138,7 +138,7 @@ A client owns one connection and discovers the target service and characteristic
 | Callback | Signature | When |
 | --- | --- | --- |
 | `on_connect` | `(client)` | Connection established |
-| `on_disconnect` | `(client)` | Local or remote disconnect, exactly once |
+| `on_disconnect` | `(client)` | Local or remote disconnect, exactly once; `BLEManager.deactivate()` resets connections without calling it |
 | `on_service_done` | `(client)` | Service discovery finished |
 | `on_char_done` | `(client)` | Characteristic discovery finished; `value_handle` is ready |
 | `on_write_done` | `(client)` | Write finished (also called immediately for `response=False`, since NimBLE sends no write-done for write-without-response) |
@@ -146,7 +146,7 @@ A client owns one connection and discovers the target service and characteristic
 | `on_notify` | `(client, value_handle, payload)` | Notification or indication for this connection |
 | `on_error` | `(client, message)` | Timeout, discovery failure or non-zero GATT status |
 
-Methods: `connect(addr_type=None, addr=None, timeout_ms=10000)`, `disconnect()`, `discover_services()`, `discover_characteristics(start, end)`, `read(value_handle)`, `write(value_handle, data, response=True)` and `close()`. `is_connected`, `is_busy` (true while connecting, with a deadline watchdog) and `value_handle` are properties. `last_status` holds the last GATT status and `error` the last error message. `disconnect_on_error` defaults to `True`.
+Methods: `connect(addr_type=None, addr=None, timeout_ms=10000)` (the timeout is passed to NimBLE and a connect failure event reports `on_error("connect failed")`), `disconnect()`, `discover_services()`, `discover_characteristics(start, end)`, `read(value_handle)`, `write(value_handle, data, response=True)` and `close()`. `is_connected`, `is_busy` (true while connecting, with a deadline watchdog that cancels the pending connect) and `value_handle` are properties. `last_status` holds the last GATT status and `error` the last error message. `disconnect_on_error` defaults to `True`.
 
 Always call `close()` when done: it disconnects if needed and removes the client from the manager's listener list.
 
@@ -171,7 +171,7 @@ BLEManager.uuid(val)                                # bluetooth.UUID on hardware
 BLEManager.uuid_eq(a, b)                            # normalizes int, string, bytes and UUID
 ```
 
-The helper functions return `(ad_type, payload)` tuples that can be passed straight to `ad_build()`. `ad_build()` raises `ValueError` when the result would exceed 31 bytes so truncated advertising data cannot silently reach the radio.
+The helper functions return `(ad_type, payload)` tuples that can be passed straight to `ad_build()`. `ad_name()` truncates names longer than 29 bytes, while `ad_build()` raises `ValueError` when the complete set of fields would exceed 31 bytes so oversized advertising data cannot silently reach the radio.
 
 ## Simulation
 
