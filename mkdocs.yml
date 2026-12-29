@@ -69,6 +69,7 @@ nav:
       - CameraManager: frameworks/camera-manager.md
       - ConnectivityManager: frameworks/connectivity-manager.md
       - DeviceInfo: frameworks/device-info.md
+      - DisplayManager: frameworks/display-manager.md
       - DisplayMetrics: frameworks/display-metrics.md
       - FontManager: frameworks/font-manager.md
       - DownloadManager: frameworks/download-manager.md

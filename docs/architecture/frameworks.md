@@ -308,13 +308,24 @@ if USBManager.is_available():
 ```
 See [USBManager](../frameworks/usb-manager.md) for details.
 
+### DisplayManager
+Owns display brightness and backlight capability, and is the home for future display controls such as rotation.
+
+```python
+from mpos import DisplayManager
+
+DisplayManager.set_brightness(80)
+brightness = DisplayManager.get_brightness()
+```
+
+See [DisplayManager](../frameworks/display-manager.md) for details.
+
 ### PowerManager
-Owns the display's power state: brightness, automatic dimming and turning the screen off from idle, plus wake locks for activities that must stay visible.
+Owns the display's power state: automatic dimming and turning the screen off from idle, plus wake locks for activities that must stay visible.
 
 ```python
 from mpos import PowerManager
 
-PowerManager.set_user_brightness(80)
 PowerManager.acquire_wake_lock("com.example.player")
 PowerManager.release_wake_lock("com.example.player")
 ```
@@ -463,7 +474,7 @@ for method_name in _methods_to_delegate:
 All frameworks are imported consistently as classes from the main `mpos` module:
 
 ```python
-from mpos import AppearanceManager, AudioManager, BLEManager, CameraManager, ConnectivityManager, DownloadManager, PowerManager, SensorManager, SharedPreferences, TaskManager, WifiService, AppManager
+from mpos import AppearanceManager, AudioManager, BLEManager, CameraManager, ConnectivityManager, DisplayManager, DownloadManager, PowerManager, SensorManager, SharedPreferences, TaskManager, WifiService, AppManager
 
 # Then use class methods directly (no .get() needed)
 AppearanceManager.init(prefs)
