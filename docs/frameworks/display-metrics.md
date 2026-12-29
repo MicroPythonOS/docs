@@ -71,6 +71,22 @@ min_dim = DisplayMetrics.min_dimension()  # min(width, height)
 max_dim = DisplayMetrics.max_dimension()  # max(width, height)
 ```
 
+### Density Selection
+
+```python
+from mpos import DisplayMetrics
+
+bucket = DisplayMetrics.density_bucket()   # "mdpi" or "hdpi"
+factor = DisplayMetrics.density_factor()   # 1.0 or 1.5
+```
+
+The density class is chosen by the smaller screen dimension, so portrait and
+landscape variants of the same panel resolve identically. `mdpi` is the
+universal baseline; screens whose smaller dimension is at least 300 pixels are
+`hdpi` (1.5x). Apps pick a matching bitmap variant with `density_bucket()` and
+scale `mdpi` art with `density_factor()` when they ship no native `hdpi`
+variant. Launcher icons and resource resolution are unchanged.
+
 ### Pointer/Touch Coordinates
 
 ```python
@@ -185,6 +201,27 @@ Get maximum dimension (width or height).
 **Example:**
 ```python
 max_dim = DisplayMetrics.max_dimension()  # 320
+```
+
+#### `density_bucket()`
+Get the density class of the current screen.
+
+**Returns:** str - `DisplayMetrics.DENSITY_MDPI` (`"mdpi"`) or
+`DisplayMetrics.DENSITY_HDPI` (`"hdpi"`)
+
+**Example:**
+```python
+bucket = DisplayMetrics.density_bucket()  # "hdpi" on a 480x800 screen
+```
+
+#### `density_factor()`
+Get the scale factor for the current density class.
+
+**Returns:** float - `1.0` for `mdpi`, `1.5` for `hdpi`
+
+**Example:**
+```python
+factor = DisplayMetrics.density_factor()  # 1.5 on a 480x800 screen
 ```
 
 #### `pointer_xy()`

@@ -71,7 +71,7 @@ PowerManager.backend = MyBackend()
 
 Every method is optional. A backend may also implement `supports_levels()` to declare whether dimming works instead of letting `PowerManager` probe it at boot. The probe briefly sets the backlight to 30%, reads it back and restores the original level before the splash screen is shown.
 
-`PowerManager.power_off()` stops the current activity, calls the board backend's `power_off()` hook when present, and enters deep sleep on ESP32 (or exits the process on desktop).
+`PowerManager.power_off()` stops the current activity, calls the board backend's `power_off()` hook when present, and enters deep sleep on ESP32 (or exits the process on desktop). The power button in the drawer uses this path.
 
 ## Settings
 
