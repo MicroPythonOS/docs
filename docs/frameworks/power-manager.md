@@ -52,6 +52,15 @@ PowerManager.has_wake_lock()
 PowerManager.add_event_listener(callback)
 PowerManager.remove_event_listener(callback)
 
+PowerManager.register_wake_source(source_id, label, default=True)
+PowerManager.get_available_wake_sources()
+PowerManager.get_enabled_wake_sources()
+PowerManager.is_wake_source_enabled(source_id)
+
+PowerManager.woke_from_deep_sleep()
+PowerManager.get_wake_cause()
+PowerManager.is_time_valid()
+
 PowerManager.suspend(duration_ms=None)
 PowerManager.deep_sleep(until=None)
 PowerManager.power_off()
@@ -165,6 +174,15 @@ The Settings app shows these rows when the display supports backlight control:
 |-----|-----|---------|
 | Screen Dim | `screen_dim_timeout` | 30000 ms |
 | Screen Off | `screen_off_timeout` | 60000 ms |
+| Wake Sources | `wake_sources` | Board defaults (shown only when the board registers wake sources) |
+
+Boards register the wake sources they support with
+`PowerManager.register_wake_source(source_id, label, default=True)` (such as
+`WAKE_POWER_BUTTON`, `WAKE_TOUCH`, and `WAKE_WRIST_RAISE`). When `wrist_raise`
+is enabled, the policy loop checks the accelerometer while the screen is off
+and wakes on a down-to-face-up tilt. `woke_from_deep_sleep()`,
+`get_wake_cause()` (`"none"`, `"timer"`, `"pin"`, `"touch"`, `"ulp"`,
+`"unknown"`), and `is_time_valid()` report deep-sleep wake state after boot.
 
 Display Brightness belongs to [DisplayManager](display-manager.md). All keys
 live in `com.micropythonos.settings`.

@@ -51,8 +51,8 @@ The `setting` dict has the same shape as the one used by `SettingActivity` and `
 ### Optional properties
 
 - **`key`** (string): Identifier returned in the result. Not used by `InputActivity` itself, but helpful for callers.
-- **`ui`** (string): UI type. Options: `"textarea"` (default), `"radiobuttons"`, `"dropdown"`, `"slider"`, `"activity"`
-- **`ui_options`** (list): List of `(label, value)` tuples for `radiobuttons` and `dropdown`
+- **`ui`** (string): UI type. Options: `"textarea"` (default), `"radiobuttons"`, `"checkboxes"`, `"dropdown"`, `"slider"`, `"activity"`
+- **`ui_options`** (list): List of `(label, value)` tuples for `radiobuttons`, `checkboxes` and `dropdown` (for `checkboxes`, the selected values are stored as a comma-separated string)
 - **`placeholder`** (string): Placeholder text for `textarea`
 - **`default_value`** (string): Default value if no `value` extra is provided
 - **`note`** (string): Short informational text shown below the input widget
