@@ -71,23 +71,29 @@ An app with a C engine ships one file per platform and a `"native"` map in
 ```json
 "native": {
   "esp32s3": ["esp32s3.xip"],
+  "rv32imc": ["module_rv32imc.mpy"],
   "x64": ["module_x64.mpy"]
 }
 ```
 
-The key is the **SoC** (`esp32s3`, `esp32p4`) for a flash-resident core, or the
-**native-module architecture** (`x64`, `xtensawin`) for a `.mpy`. The installer
-reads the map and installs only the files for the running host
-(`mpos.platform`), so one package serves badges and desktops and the user never
-downloads the other platform's engine. `MANIFEST.JSON` must come before the
-native files in the archive; `bundle_apps.sh` sorts it first.
+The key is the **chip key** (`esp32s3`, `esp32p4`, and `esp32p4-rev3` for an
+ESP32-P4 of chip revision v3.x) for a flash-resident core, or the
+**native-module architecture** (`x64`, `xtensawin`, `rv32imc`) for a `.mpy`. The
+installer reads the map (`mpos.platform.native_keys()`) and installs only the
+files for the running host, so one package serves badges and desktops and the
+user never downloads the other platform's engine. An ESP32-P4 of revision v3.x
+cannot run the `esp32p4` core image, hence the `esp32p4-rev3` key; one
+`rv32imc` module works on both ESP32-P4 chip revisions. `MANIFEST.JSON` must
+come before the native files in the archive; `bundle_apps.sh` sorts it first.
 
-If a host has both keys, `engine_names()` lists `<soc>.xip` first and
+If a host has both keys, `engine_names()` lists `<chip_key>.xip` first and
 `find_engine()` prefers it. A natmod that is only a demo must therefore be an
 explicit choice, as Doom's is, and must not silently replace the shipping
 engine. AppStore installs go to the internal app directory; a `.mpy` can be
 imported from another VFS such as `/sdcard`, but SD app discovery/install is
-not implemented yet.
+not implemented yet. The `mpos.platform` helpers (`chip_key()`, `natmod_arch()`,
+`native_keys()`, `engine_names()`, `find_engine()`) are described in
+[Native C/C++ Apps](native-apps.md#esp32-p4-native-modules-rv32imc).
 
 A selected `.xip` is written straight into a littlefs2e **extent** at install
 time: the App Store streams the entry into a reserved contiguous run instead of

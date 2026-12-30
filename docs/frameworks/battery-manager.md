@@ -75,6 +75,21 @@ print(f"Battery: {percentage:.1f}%")
 
 **Returns:** float - Battery percentage (0-100), clamped to valid range
 
+### is_charging() and is_usb_present()
+
+Query the charging and external-power state when the board has a PMU or
+charger-status input:
+
+```python
+charging = BatteryManager.is_charging()
+usb = BatteryManager.is_usb_present()
+```
+
+Both return `True`, `False` or `None` when the board cannot report the state.
+AXP2101 boards (LilyGO T-Watch S3 Plus and Waveshare ESP32-S3-Touch-LCD-3.5)
+report `isCharging()` and `isVbusIn()`; the unPhone reports USB presence from
+its power-management chip.
+
 ### read_raw_adc()
 
 Get the raw ADC value (0-4095) with averaging.

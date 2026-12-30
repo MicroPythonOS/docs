@@ -171,6 +171,23 @@ player.start()
 AudioManager.stop()
 ```
 
+### BLEManager
+Wraps the MicroPython `bluetooth` module for Bluetooth Low Energy apps: shared radio ownership, scanning with filters, advertising, a multi-service GATT server, a GATT client and a desktop simulation mode.
+
+```python
+from mpos import BLEManager
+
+if BLEManager.is_available() and BLEManager.acquire("com.example.app"):
+    try:
+        BLEManager.start_scan(duration_ms=5000)
+        for result in BLEManager.get_scan_results():
+            print(BLEManager.mac_str(result.addr), result.rssi)
+    finally:
+        BLEManager.release("com.example.app")
+```
+
+See [BLEManager](../frameworks/ble-manager.md) for details.
+
 ### DownloadManager
 Handles HTTP downloads with session management.
 
@@ -290,6 +307,30 @@ if USBManager.is_available():
     USBManager.arm_hid()
 ```
 See [USBManager](../frameworks/usb-manager.md) for details.
+
+### DisplayManager
+Owns display brightness and backlight capability, and is the home for future display controls such as rotation.
+
+```python
+from mpos import DisplayManager
+
+DisplayManager.set_brightness(80)
+brightness = DisplayManager.get_brightness()
+```
+
+See [DisplayManager](../frameworks/display-manager.md) for details.
+
+### PowerManager
+Owns the display's power state: automatic dimming and turning the screen off from idle, plus wake locks for activities that must stay visible.
+
+```python
+from mpos import PowerManager
+
+PowerManager.acquire_wake_lock("com.example.player")
+PowerManager.release_wake_lock("com.example.player")
+```
+
+Activities that set `keep_screen_on = True` hold a wake lock while resumed. See [PowerManager](../frameworks/power-manager.md) for details.
 
 ### SharedPreferences
 Per-app configuration storage (exception to the pattern - instance-based).
@@ -433,7 +474,7 @@ for method_name in _methods_to_delegate:
 All frameworks are imported consistently as classes from the main `mpos` module:
 
 ```python
-from mpos import AppearanceManager, AudioManager, CameraManager, ConnectivityManager, DownloadManager, SensorManager, SharedPreferences, TaskManager, WifiService, AppManager
+from mpos import AppearanceManager, AudioManager, BLEManager, CameraManager, ConnectivityManager, DisplayManager, DownloadManager, PowerManager, SensorManager, SharedPreferences, TaskManager, WifiService, AppManager
 
 # Then use class methods directly (no .get() needed)
 AppearanceManager.init(prefs)

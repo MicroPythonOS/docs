@@ -12,6 +12,10 @@ Instead of scattered functions and constants, AppearanceManager centralizes all 
 - **Android-Inspired** - Follows Android's Configuration and Resources pattern
 - **Elegant Initialization** - Single `init()` call from `main.py`
 
+| Light mode | Dark mode |
+|---|---|
+| ![Launcher in light mode](../assets/images/docs_launcher_light.png) | ![Launcher in dark mode](../assets/images/docs_launcher_dark.png) |
+
 ## Architecture
 
 AppearanceManager is implemented as a singleton using class variables and class methods:

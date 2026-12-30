@@ -25,7 +25,7 @@ Board files are the source of truth for what the OS initializes. Alphabetical.
 | SQUiXL | ESP32-S3 | 16 MB | 8 MB | 480×480 | 4.0" | ST7701S | GT911 | 5 | SD | Speaker | — | — | MAX1704X |
 | UniHiker K10 | ESP32-S3 | 16 MB | 8 MB | 240×320 | 2.8" | ILI9341 | — | 0 | — | Speaker + mic (not enabled) | — | GC2145 | — |
 | unPhone 9 | ESP32-S3 | 8 MB | 8 MB | 320×480 | 3.5" | HX8357D | XPT2046 | 1 | — | — | — | — | — |
-| Waveshare ESP32-P4 4.3 | ESP32-P4 | 32 MB | 32 MB | 480×800 | 4.3" | ST7701S | GT911 | 5 | — | Speaker | — | — | — |
+| Waveshare ESP32-P4 4.3 | ESP32-P4 | 32 MB | 32 MB | 480×800 | 4.3" | ST7701S | GT911 | 5 | — | Speaker | — | OV5647 | — |
 | Waveshare ESP32-S3 1.54 | ESP32-S3 | 16 MB | 8 MB | 240×240 | 1.54" | ST7789 | CST816S | 1 | SD | Speaker + mic | — | — | ADC |
 | Waveshare ESP32-S3 2 | ESP32-S3 | 16 MB | 8 MB | 240×320 | 2.0" | ST7789 | CST816S | 1 | — | — | QMI8658 | OV5640 | ADC |
 | Waveshare ESP32-S3 3.5 | ESP32-S3 | 16 MB | 8 MB | 320×480 | 3.5" | ST7796 | FT6336 | 2 | — | Speaker + mic | QMI8658 | OV5640/OV2640 | AXP2101 |
@@ -50,7 +50,7 @@ number of touch points the controller reports; `0` means no touchscreen.
 - [Fri3d Camp 2024 Badge](https://fri3d.be/badge/2024/): Fully Supported (including Communicator Add-On)
 - [Fri3d Camp 2026 Badge](https://fri3d.be/badge/2026/): Fully Supported (including Communicator Add-On)
 - [Freenove ESP32-S3 Display](https://github.com/Freenove/Freenove_ESP32_S3_Display): Fully Supported
-- [LilyGo T-Deck / T-Deck Plus](https://github.com/Xinyuan-LilyGO/T-Deck): Fully Supported
+- [LilyGo T-Deck / T-Deck Plus](https://github.com/Xinyuan-LilyGO/T-Deck): Fully Supported. The I2C keyboard, trackball (roll moves focus, click is Enter, long click goes back), speaker, ES7210 microphone, TF card and battery level work on both models; both have the SX1262 LoRa radio, and the Plus adds GPS.
 - [LilyGo T-Display S3](https://lilygo.cc/products/t-display-s3): Fully Supported
 - [LilyGo T-HMI](https://lilygo.cc/en-us/products/t-hmi): Fully Supported
 - [LilyGo T-Watch S3 Plus](https://lilygo.cc/products/t-watch-s3-plus): Fully Supported
@@ -63,7 +63,7 @@ number of touch points the controller reports; `0` means no touchscreen.
 
 ## ESP32-P4 Microcontrollers
 
-- [Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3): Supported on ESP32-P4 chip revisions v0.x and v1.x (tested on v1.3) with the `esp32p4` image, and on v3.x (tested on v3.2) with the `esp32p4-rev3` image, first in 0.25.0. From 0.25.0, the MIPI-CSI camera works with an OV5647 module (SKU 33875). The microphones, the microSD slot, USB host and battery level are not supported. The board has no IMU. See [its page](waveshare-esp32-p4-wifi6-touch-lcd-4-3.md), including a note on its ESP32-C6 Wi-Fi firmware.
+- [Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3): Supported on ESP32-P4 chip revisions v0.x and v1.x (tested on v1.3) with the `esp32p4` image, and on v3.x (tested on v3.2) with the `esp32p4-rev3` image; starting with 0.25.0, OSUpdate and the web installer offer both images. From 0.25.0, the MIPI-CSI camera works with an OV5647 module (SKU 33875), and Doom and Duke Nukem 3D run from PSRAM as `rv32imc` native modules. The microphones, the microSD slot, USB host and battery level are not supported. The board has no IMU. See [its page](waveshare-esp32-p4-wifi6-touch-lcd-4-3.md), including a note on its ESP32-C6 Wi-Fi firmware.
 
 ## WebAssembly (Browser)
 

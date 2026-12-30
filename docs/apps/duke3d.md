@@ -1,29 +1,35 @@
 # Duke Nukem 3D
 
-Duke Nukem 3D (the shareware episode's first level, E1L1) runs on ESP32-S3
-badges from the package `com.micropythonos.duke3d`. It is not preinstalled:
-install it from the App Store.
+Duke Nukem 3D (the shareware episode's first level, E1L1) runs on ESP32-S3 and
+ESP32-P4 badges from the package `com.micropythonos.duke3d`. It is not
+preinstalled: install it from the App Store.
 
-The engine is the DukeNano3D port of Chocolate Duke3D, built as a
-**flash-resident core** — the same `mpos_core` ABI as [Doom](doom.md). The
-~640 KB blob is linked for fixed addresses, stored as a littlefs2e extent in
-the app folder and executed from flash through the instruction cache, so a
-Duke-sized engine never has to fit in executable RAM. That is a shipping
-choice, not a claim that PSRAM execution is impossible: the core is proven and
-avoids spending PSRAM on code.
+The engine is the DukeNano3D port of Chocolate Duke3D. On the ESP32-S3 it is
+built as a **flash-resident core** — the same `mpos_core` ABI as
+[Doom](doom.md). The ~640 KB blob is linked for fixed addresses, stored as a
+littlefs2e extent in the app folder and executed from flash through the
+instruction cache, so a Duke-sized engine never has to fit in executable RAM.
+That is a shipping choice, not a claim that PSRAM execution is impossible: the
+core is proven and avoids spending PSRAM on code. The ESP32-P4 has no core
+build and runs the same engine as a `rv32imc` MicroPython native module mapped
+into PSRAM; one module serves both chip revisions.
 
 | Host | Engine file | How it runs |
 |------|-------------|-------------|
 | ESP32-S3 badge | `esp32s3.xip` | flash-resident core, mapped from a littlefs2e extent in the app directory |
+| ESP32-P4 badge | `module_rv32imc.mpy` | MicroPython native module, mapped into PSRAM and executed from there; one build for both chip revisions |
 | x86-64 desktop | `module_x64.mpy` | MicroPython native module, with the same engine, controls and save files |
 
 The GRP ships deflated (`E1L1_compromise.grp.zip`, 1.3 MB) and is inflated
 into a buffer outside MicroPython's garbage collector at each launch (1.7 MB);
-nothing is written to storage. The core reads it through the ABI. The engine's
-own task runs on core 0 while the activity presents its frames on the
-MicroPython task, at **19–23 fps** on an ESP32-S3.
+nothing is written to storage. The core reads it through the ABI. On an
+ESP32-S3 the engine's own task runs on core 0 while the activity presents its
+frames on the MicroPython task, at **19–23 fps**. The ESP32-P4 native module
+runs on the MicroPython task; on a Waveshare v3.2 board it ran at about
+**37–43 fps**, including the app's hands-free selftest (walking, strafing,
+firing and the menu).
 
-## Why the badge uses XIP
+## Why the ESP32-S3 badge uses XIP
 
 A Duke-sized natmod would add roughly 0.6 MB of PSRAM-resident code, and its
 BSS/engine heap would have to be C-owned to avoid the GC-area fragmentation
@@ -32,11 +38,16 @@ calls Python for files, logging, allocation and presentation, so it cannot run
 on the core's C-only worker task; a direct badge port would lose the
 render/present overlap. XIP avoids both problems on an 8 MB board.
 
+The ESP32-P4 ships the native module instead: it has no core build, 32 MB of
+PSRAM for the code and its BSS, and firmware that maps PSRAM executable. It
+takes the trade-off above — the module runs on the MicroPython task, without
+the worker core's render/present overlap.
+
 Natmod remains the more portable long-term format and the only one that can
-live on an SD card. A future natmod build would need C-owned BSS/engine
-memory, an SD app/engine discovery path, and either a C-only worker host shim
-or an accepted lower frame rate. It is a gated experiment, not a shipping
-change.
+live on an SD card. A future natmod build for the S3 would need C-owned
+BSS/engine memory, an SD app/engine discovery path, and either a C-only worker
+host shim or an accepted lower frame rate. It is a gated experiment, not a
+shipping change there.
 
 The GRP can help with the memory budget without being repacked: an
 **uncompressed** GRP on SD or internal storage has a small directory at the
@@ -61,11 +72,18 @@ running into a missing map.
 
 ## Requirements
 
-- A badge needs a MicroPythonOS with ABI 11 (`mpos_core.start_task` with the
-  `progress=` callback, the worker task) and the 24 KiB MicroPython task stack.
-  There is no compatibility path for older firmware: the framework API is not
-  frozen (API level 0), and the loader simply refuses the core on a host that is
-  older than it.
+- An ESP32-S3 badge needs a MicroPythonOS with ABI 11 (`mpos_core.start_task`
+  with the `progress=` callback, the worker task) and the 24 KiB MicroPython
+  task stack. There is no compatibility path for older firmware: the framework
+  API is not frozen (API level 0), and the loader simply refuses the core on a
+  host that is older than it.
+- An ESP32-P4 badge needs a MicroPythonOS newer than 0.25.0: 0.25.0's
+  MicroPython task stack on the ESP32-P4 is 24 KiB, and the engine's CON
+  compiler overflows it at launch (a stack protection fault in `mp_task`). The
+  release after 0.25.0 uses a 48 KiB ESP32-P4 task stack, the same size the
+  ESP32-S3 core's worker task already needs. The module is the same on both
+  ESP32-P4 chip revisions, and it runs instead of the core, so it needs
+  neither littlefs2e extents nor the core's 0.23.0 ABI.
 - Duke needs about 7 MB of PSRAM for the three big blocks it keeps at once:
   the inflated GRP (1.7 MB), the engine arena (1.9 MB) and its heap (3 MB on a
   fresh boot, 1 MB when PSRAM is fragmented). The tile cache is sized from the

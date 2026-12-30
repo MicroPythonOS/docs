@@ -11,6 +11,10 @@ Two modes are supported:
 - **`browse`** (default): navigate directories, open files, rename or delete them.
 - **`pick`**: select one or more files and return them to the caller. The `pick_file` action automatically uses pick mode, so callers do not need to set the `"mode"` extra. Tapping a file toggles its selection; tapping a folder enters it (as in browse mode) and long-pressing a folder selects the whole folder.
 
+| Browse mode (File Manager) | Pick mode (`pick_file`) |
+|---|---|
+| ![FileExplorerActivity in browse mode](../assets/images/docs_file_explorer_browse.png) | ![FileExplorerActivity in pick mode](../assets/images/docs_file_explorer_pick.png) |
+
 ## Launching
 
 ### Pick files with `startActivityForResult`

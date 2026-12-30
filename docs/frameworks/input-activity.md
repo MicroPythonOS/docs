@@ -8,6 +8,14 @@
 
 `SettingActivity` is a thin wrapper around `InputActivity` that adds `SharedPreferences` persistence, row-label updates, and `changed_callback` handling. Apps that only need the input UI can use `InputActivity` directly.
 
+| Textarea (`"textarea"`) | Radio buttons (`"radiobuttons"`) |
+|---|---|
+| ![Textarea input](../assets/images/docs_input_textarea.png) | ![Radio buttons input](../assets/images/docs_input_radiobuttons.png) |
+
+| Checkboxes (`"checkboxes"`) | Slider (`"slider"`) |
+|---|---|
+| ![Checkboxes input](../assets/images/power_wake_sources.png) | ![Slider input](../assets/images/docs_input_slider.png) |
+
 ## Basic Usage
 
 ```python
@@ -51,8 +59,8 @@ The `setting` dict has the same shape as the one used by `SettingActivity` and `
 ### Optional properties
 
 - **`key`** (string): Identifier returned in the result. Not used by `InputActivity` itself, but helpful for callers.
-- **`ui`** (string): UI type. Options: `"textarea"` (default), `"radiobuttons"`, `"dropdown"`, `"slider"`, `"activity"`
-- **`ui_options`** (list): List of `(label, value)` tuples for `radiobuttons` and `dropdown`
+- **`ui`** (string): UI type. Options: `"textarea"` (default), `"radiobuttons"`, `"checkboxes"`, `"dropdown"`, `"slider"`, `"activity"`
+- **`ui_options`** (list): List of `(label, value)` tuples for `radiobuttons`, `checkboxes` and `dropdown` (for `checkboxes`, the selected values are stored as a comma-separated string)
 - **`placeholder`** (string): Placeholder text for `textarea`
 - **`default_value`** (string): Default value if no `value` extra is provided
 - **`note`** (string): Short informational text shown below the input widget

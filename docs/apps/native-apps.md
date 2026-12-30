@@ -127,6 +127,87 @@ else:
     import breakout_x64 as breakout
 ```
 
+## ESP32-P4 native modules (`rv32imc`)
+
+The ESP32-P4 is RISC-V (32-bit), and its native-module architecture key is
+`rv32imc`. A module built for it is named `module_rv32imc.mpy` in the manifest's
+`"native"` map. Doom and Duke Nukem 3D ship this module as their ESP32-P4
+engine, mapped into PSRAM and executed from there by the firmware's PSRAM
+native loader. One `rv32imc` build serves both ESP32-P4 chip revisions
+(v0.x/v1.x and v3.x), so the architecture key is what matters, not the
+revision.
+
+The ESP32-P4 MicroPython task stack is 48 KiB from the release after 0.25.0
+(0.25.0 has 24 KiB, which Doom fits but Duke's CON compiler overflows at
+launch). A module that calls Python runs on the MicroPython task, not on a
+worker core, because the ESP32-P4 has no flash-resident core build. On a
+Waveshare v3.2 board Doom ran at about 25-36 fps and Duke at about 37-43 fps.
+
+### Selecting the engine
+
+`mpos.platform` exposes the host's keys so the installer and app code agree on
+names:
+
+| Helper | Returns |
+|---|---|
+| `soc()` | chip key (`esp32s3`, `esp32p4`, ...) or `None` off a badge |
+| `p4_chip_revision()` | `(major, minor)` on ESP32-P4, `None` on any other host |
+| `chip_key()` | the manifest chip key: `esp32p4-rev3` on P4 v3.x, else `soc()` |
+| `natmod_arch()` | the `.mpy` architecture key (`xtensawin`, `rv32imc`, `x64`), or `None` |
+| `native_keys()` | every manifest key this host installs (chip key + architecture key) |
+| `engine_names()` | engine file names to look for: `<chip_key>.xip`, then `module_<arch>.mpy` |
+| `find_engine(directory)` | `(path, name)` of the engine file present in `directory`, or `(None, None)` |
+
+`sys.platform` is `"esp32"` for every ESP32 variant including the ESP32-P4, so
+do not pick a module by `sys.platform` alone. Use the manifest `"native"` map
+plus `find_engine()` (or `natmod_arch()` for direct imports):
+
+```python
+from mpos import platform
+
+path, name = platform.find_engine("/apps/com.example.game")
+if path is None:
+    show_error("Install an engine for %s (looked for %s)" %
+               (platform.natmod_arch(), ", ".join(platform.engine_names())))
+```
+
+A `"native"` map can carry a flash-resident core and a native module in one
+package because the keys are different kinds: a chip key (`esp32p4` or
+`esp32p4-rev3`) selects `<chip_key>.xip`, while the architecture key `rv32imc`
+selects `module_rv32imc.mpy`. On a P4 v3.x board the chip key is
+`esp32p4-rev3` (the v3.x firmware cannot run the `esp32p4` image or core), but
+the same `rv32imc` module is installed and runs on both chip revisions.
+
+### Building an `rv32imc` module
+
+The ESP32-P4 module is compiled with the Espressif RISC-V toolchain but linked
+against the Debian `gcc-riscv64-unknown-elf` toolchain's libgcc:
+
+- compile with the Espressif `riscv32-esp-elf` toolchain (`RISCV_BIN`), which
+  uses the same ILP32F ABI as the P4 firmware, with
+  `-march=rv32imafc_zicsr_zifencei -mabi=ilp32f -mno-relax -fpic -fno-common -U_FORTIFY_SOURCE`;
+- link with the PC-relative libgcc from `gcc-riscv64-unknown-elf`
+  (`RISCV64_GCC`, `-march=rv32imafc -mabi=ilp32f`); the Espressif toolchain's
+  own libgcc is not position-independent and `mpy_ld` cannot relocate it into a
+  native module;
+- do not link libm: the toolchain's newlib libm is non-PIC. Provide the few
+  functions the engine needs instead (Doom and Duke use a sign-bit `fabs` in
+  `mpos_rv32_rt.c`);
+- build with `ARCH=rv32imc MOD=module_rv32imc BUILD=build_rv32imc`,
+  `LINK_RUNTIME = 1`, `MICROPY_FLOAT_IMPL=float`, `USE_PICOLIBC=0`,
+  `LIBM_PATH =` and `LIBGCC_PATH` set to the Debian libgcc's path.
+
+`mpy_ld` also needs RISC-V `.srodata` section support
+(`patches/mpy_ld_riscv_srodata.patch`, applied by `build_mpos.sh` and by the app
+build scripts). Doom and Duke build all their engines with
+`./scripts/build_doom_app.sh` and `./scripts/build_duke_app.sh`: the `x64`
+desktop module, the `rv32imc` ESP32-P4 module and the `esp32s3.xip` core (pass
+`--desktop` for the x64 module only). Both scripts need
+`gcc-riscv64-unknown-elf` on `PATH` (or `RISCV64_GCC` set).
+
+See [Doom](doom.md) and [Duke Nukem 3D](duke3d.md) for their ESP32-P4
+measurements and controls.
+
 ## Bundling a native module
 
 1. Write your C/C++ source and a `Makefile` based on the MicroPython
@@ -165,7 +246,7 @@ if path is None:
 
 ## Limitations
 
-- Native modules must be compiled separately for each target architecture (for example, `x64` for desktop and `xtensawin` for ESP32).
+- Native modules must be compiled separately for each target architecture (for example, `x64` for desktop, `xtensawin` for ESP32-S3 and `rv32imc` for ESP32-P4).
 - The MicroPython natmod ABI can change between releases, so rebuild modules when the `lvgl_micropython` submodule is updated.
 - Native code has the same filesystem and memory constraints as the rest of the app. On ESP32 the code, rodata/BSS and the Python code buffer are separate allocations; see [Where native code lives](#where-native-code-lives).
 
@@ -393,10 +474,13 @@ the `.mpy` are different allocations:
   make a large natmod BSS C-owned. A Duke-class natmod needs that ownership
   fixed in the loader/host before its memory numbers are meaningful.
 
-S3 is hardware-validated; P4 is build-validated only. Multi-object Xtensa
-natmods also depend on two MPOS linker fixes: section-symbol GOT entries are
-keyed per object, and `R_XTENSA_32` addends are honoured. A one-object module
-does not exercise either case.
+Both S3 and P4 have run native modules on hardware: the MaTouch loader matrix
+exercises the S3 PSRAM path, and Doom and Duke run their `rv32imc` modules on an
+ESP32-P4. Multi-object Xtensa natmods also depend on two MPOS linker fixes:
+section-symbol GOT entries are keyed per object, and `R_XTENSA_32` addends are
+honoured (a one-object module does not exercise either case). RISC-V modules
+depend on `mpy_ld_riscv_srodata.patch` for `.srodata` sections, which lets them
+link the Debian libgcc's PC-relative objects.
 
 Loader and linker changes are covered by `scripts/native_loader/`:
 `run_qemu_checks.sh` builds the linker fixtures against the old and patched

@@ -98,6 +98,57 @@ v4l2-ctl -d /dev/video0 \
     -c focus_automatic_continuous=0 -c focus_absolute=35
 ```
 
+### Several boards in one frame
+
+One webcam frame can verify several boards at once with
+`rig-verify`. A rig file holds the shared camera settings, optional default
+thresholds, and a `screens` map with each screen's serial port, frame-space
+`region` (`x,y,w,h`) to restrict SIFT alignment to that panel, and optional
+per-screen threshold overrides:
+
+```json
+{
+  "device": "/dev/video0",
+  "capture_size": "1920x1080",
+  "focus": 35, "auto_focus": false,
+  "exposure": 100, "auto_exposure": false, "gain": 0,
+  "zoom": 150,
+  "thresholds": {
+    "min_inliers": 20,
+    "min_ncc_gray": 0.55,
+    "min_ncc_gradient": 0.55,
+    "min_cell_ncc_min": null,
+    "min_eff_px_per_screen_px": 0.70
+  },
+  "screens": {
+    "fri3d": {
+      "port": "/dev/serial/by-id/usb-Espressif_System-if00",
+      "region": [150, 210, 460, 330]
+    },
+    "p4": {
+      "port": "/dev/serial/by-id/usb-1a86_USB_Single_Serial-if00",
+      "region": [900, 110, 900, 540],
+      "thresholds": {"min_ncc_gray": 0.28}
+    }
+  }
+}
+```
+
+```bash
+python3 scripts/mpos_screen_camera.py rig-verify --rig rig.json --apply
+python3 scripts/mpos_screen_camera.py rig-verify --rig rig.json --screen p4
+```
+
+`--apply` applies the camera controls first; `--frame` scores a saved image,
+and each screen's artifacts go to `<label>_*` in the output directory. The
+command exits non-zero when any screen fails or is dark. It wakes every board's
+display before capturing the frame, so the display dim/off timer cannot fail a
+checkpoint, and each screen's framebuffer reference is read through the REPL in
+base64 chunks. A board whose UART REPL is shared with the asyncio REPL (the
+ESP32-P4 over CH343) therefore works too, just slowly the first time a screen is
+seen; the reference is cached by hash afterwards. The single-screen `measure`
+and `verify` commands take the same frame-space `--region x,y,w,h` option.
+
 ## Run the validation
 
 ```bash

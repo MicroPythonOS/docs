@@ -75,6 +75,22 @@ Common patches:
   Xtensa natmod linker bugs: section-symbol GOT entries are keyed per object,
   and `R_XTENSA_32` addends are honoured. It matters for multi-object
   natmods even on internal-exec firmware.
+- In `lvgl_micropython/lib/micropython`: `mpy_ld_riscv_srodata.patch` accepts
+  RISC-V `.srodata` sections, so the ESP32-P4 native modules of Doom and Duke
+  can link the Debian `riscv64-unknown-elf` toolchain's PC-relative `libgcc`
+  (the Espressif toolchain's own `libgcc` is not position-independent for a
+  native module).
+- In `lvgl_micropython/lib/micropython`: `micropython_task_stack_24k.patch`
+  gives the MicroPython task 24 KiB on ESP32-S3 (an LVGL pass from a native
+  activity's frame loop needs it), and `micropython_task_stack_48k_p4.patch`
+  gives the ESP32-P4 48 KiB because its native games run on the MicroPython
+  task (Duke's CON compiler needs about 38 KiB; 0.25.0 still had 24 KiB).
+- In `lvgl_micropython/lib/micropython`: `micropython_natmod_bss_low32.patch`
+  maps a natmod's BSS/rodata below 4 GB on x86_64 for engines that keep
+  pointers in 32-bit words.
+- In `lvgl_micropython/lib/micropython`: `lfs2e_micropython.patch` and
+  `lfs2_cache_size.patch` add the littlefs2e glue and its block-sized mount
+  cache; see [Filesystem Layout](../architecture/filesystem.md#extents-and-defragmentation).
 - In `lvgl_micropython/lib/esp-idf`: `usb_ext_port_settle.patch`,
   `usb_ext_port_retries.patch`, `usb_enum_no_abort.patch`.
 - In `lvgl_micropython/lib/micropython`: `usb_phy_deinit.patch`.
@@ -94,8 +110,28 @@ ESP32-family patches:
   map PSRAM pages into the instruction window.
 - `micropython_psram_native_exec.patch` adds the PSRAM native-module loader
   and its internal-exec fallback. Original ESP32 and no-PSRAM builds compile
-  the stub and keep the internal-only path. S3 is hardware-validated; P4 is
-  build-validated only.
+  the stub and keep the internal-only path. Both S3 and P4 are
+  hardware-validated: the MaTouch loader matrix exercises the S3 path, and
+  Doom and Duke run their `rv32imc` modules on an ESP32-P4.
+- ESP32-P4 specific: `micropython_p4_new_i2c_driver.patch` puts `machine.I2C`
+  on ESP-IDF's `i2c_master` driver so the MIPI-CSI camera can share the bus
+  with touch and the audio codec; `micropython_hosted_bt_controller.patch`
+  turns the ESP32-C6 co-processor's Bluetooth controller on for esp_hosted
+  2.5.2 and newer; `esp_hosted_late_rpc_reply.patch` and
+  `esp_hosted_no_dma_memory.patch` fix the downloaded `espressif__esp_hosted`
+  component dropping late RPC replies and writing to NULL when internal RAM is
+  exhausted.
+- Bluetooth with ESP-IDF 5.5.5 and low memory:
+  `micropython_nimble_init_error.patch`,
+  `micropython_nimble_start_timeout_teardown.patch` and
+  `micropython_nimble_static_state.patch` make `active(True)` raise rather
+  than reset, release NimBLE memory after a timeout, and keep Bluetooth
+  working with the newer IDF.
+- Embedded C modules and firmware fixes: `micropython_esp32s3_no_btree.patch`
+  and `micropython_esp32_no_btree.patch` drop `btree` to fit the fixed app
+  slots; `micropython_esp32_i2s_write_without_gil.patch` keeps other threads
+  running while a blocking I2S write plays; `micropython_tls_handshake_without_gil.patch`
+  keeps audio from dropping out during a TLS handshake.
 
 The regression harness lives in `scripts/native_loader/` with sources and
 fixtures in `tests/native_loader/`. `run_qemu_checks.sh` builds the linker

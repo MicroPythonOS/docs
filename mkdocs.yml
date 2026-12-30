@@ -58,16 +58,19 @@ nav:
       - Bundling Apps: apps/bundling-apps.md
       - Publishing Apps: apps/publishing-apps.md
       - Native C/C++ Apps: apps/native-apps.md
+      - Power Management: apps/power-management.md
       - BadgeHub Apps: apps/badgehub.md
   - Frameworks:
       - AppearanceManager: frameworks/appearance-manager.md
       - AppManager: frameworks/app-manager.md
       - AudioManager: frameworks/audiomanager.md
       - BatteryManager: frameworks/battery-manager.md
+      - BLEManager: frameworks/ble-manager.md
       - BuildInfo: frameworks/build-info.md
       - CameraManager: frameworks/camera-manager.md
       - ConnectivityManager: frameworks/connectivity-manager.md
       - DeviceInfo: frameworks/device-info.md
+      - DisplayManager: frameworks/display-manager.md
       - DisplayMetrics: frameworks/display-metrics.md
       - FontManager: frameworks/font-manager.md
       - DownloadManager: frameworks/download-manager.md
@@ -80,6 +83,7 @@ nav:
       - Multi-touch: frameworks/multitouch.md
       - NotificationManager: frameworks/notification-manager.md
       - NumberFormat: frameworks/number-format.md
+      - PowerManager: frameworks/power-manager.md
       - Preferences: frameworks/preferences.md
       - SDCardManager: frameworks/sdcard-manager.md
       - SensorManager: frameworks/sensor-manager.md
