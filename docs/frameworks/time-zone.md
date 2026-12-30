@@ -7,6 +7,7 @@ TimeZone is a utility class that provides timezone conversion and management fun
 TimeZone centralizes timezone-related operations in a single class with static methods. This provides:
 
 - **Timezone Conversion** - Convert timezone names to POSIX timezone strings
+- **Timezone Abbreviations** - Get the abbreviation in effect, such as `MST` or `MDT`
 - **Timezone Listing** - Access all available timezones
 - **Simple API** - Static methods for easy access without instantiation
 - **Comprehensive Support** - Supports all major world timezones
@@ -44,6 +45,19 @@ posix_tz = TimeZone.timezone_to_posix_time_zone('Europe/Berlin')
 # Handle unknown timezone
 posix_tz = TimeZone.timezone_to_posix_time_zone('Invalid/Zone')
 # Returns: 'GMT0' (default fallback)
+```
+
+### Getting the Timezone Abbreviation
+
+```python
+from mpos import TimeZone
+
+# Abbreviation for the timezone selected in Settings
+abbreviation = TimeZone.get_abbreviation()
+# Returns e.g. 'MST' or 'MDT', or '+04' for numeric zones
+
+# Abbreviation at a given time, as returned by time.time()
+abbreviation = TimeZone.get_abbreviation(1768478400)
 ```
 
 ### Getting Available Timezones
@@ -86,6 +100,20 @@ Convert a timezone name to its POSIX timezone string.
 ```python
 posix_tz = TimeZone.timezone_to_posix_time_zone('Europe/Berlin')
 # Returns: 'CET-1CEST,M3.5.0,M10.5.0'
+```
+
+#### `get_abbreviation(t=None)`
+Get the abbreviation in effect for the timezone selected in Settings.
+
+**Parameters:**
+- `t` (int or None): Time as returned by `time.time()`, or `None` for the current time
+
+**Returns:** str - Timezone abbreviation in effect at that time, such as `MST` or `MDT`. Numeric zones return their offset, such as `+04`.
+
+**Example:**
+```python
+abbreviation = TimeZone.get_abbreviation()
+# Returns: 'CET' or 'CEST' for Europe/Berlin
 ```
 
 #### `get_timezones()`
