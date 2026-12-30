@@ -152,12 +152,13 @@ python3 scripts/release_metadata.py <version> --install-only --commit --push
 It downloads the `.bin` assets from the GitHub release, copies them into
 `install/firmware_images/<target>/`, writes the current
 `manifests/<target>/MicroPythonOS_<target>_<major.minor>.x.json` (older
-`<major.minor>.x` manifests stay frozen for "Show old releases") and updates
-`index.html`: the four current entries, a block for the previous release at
-the top of "Show old releases" when the minor version changes, and the fallback
-`esp-web-install-button manifest=`. The two ESP32-P4 entries say which chip
-revisions they are for, because the installer cannot tell them apart; the
-`esp32p4-rev3` entry is added automatically on the first release that has it.
+`<major.minor>.x` manifests stay frozen for old releases) and updates
+`install/releases.json`, the version/target list the web flasher reads. The
+device gallery comes from the shared `../website/supported_devices/devices.js`
+catalog, so a new board added there appears in both the website and the
+flasher. The two ESP32-P4 images are selected by the device's chip-revision
+toggle in the flasher; `esp32p4-rev3` is added automatically on the first
+release that has it.
 
 - Run `../upload_install.sh` from the parent folder (one level up).
 - Verify: `curl -s https://install.micropythonos.com/manifests/esp32s3/MicroPythonOS_esp32s3_<major.minor>.x.json`.
