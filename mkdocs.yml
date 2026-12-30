@@ -58,6 +58,7 @@ nav:
       - Bundling Apps: apps/bundling-apps.md
       - Publishing Apps: apps/publishing-apps.md
       - Native C/C++ Apps: apps/native-apps.md
+      - Power Management: apps/power-management.md
       - BadgeHub Apps: apps/badgehub.md
   - Frameworks:
       - AppearanceManager: frameworks/appearance-manager.md

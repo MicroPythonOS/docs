@@ -186,3 +186,9 @@ and wakes on a down-to-face-up tilt. `woke_from_deep_sleep()`,
 
 Display Brightness belongs to [DisplayManager](display-manager.md). All keys
 live in `com.micropythonos.settings`.
+
+## See also
+
+- [Power Management guide and case studies](../apps/power-management.md)
+- [DisplayManager](display-manager.md)
+- [BatteryManager](battery-manager.md)
