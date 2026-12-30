@@ -49,11 +49,45 @@ PowerManager.acquire_wake_lock(owner)
 PowerManager.release_wake_lock(owner)
 PowerManager.has_wake_lock()
 
+PowerManager.add_event_listener(callback)
+PowerManager.remove_event_listener(callback)
+
 PowerManager.power_off()
 ```
 
 `PowerManager.reload_settings()` re-reads the dim and off settings and wakes
 the screen if it was dimmed or off.
+
+## Power events
+
+Boards with a PMU deliver hardware events through the manager. Listeners are
+synchronous callables that receive the event name:
+
+```python
+def on_power_event(event):
+    print("power event:", event)
+
+PowerManager.add_event_listener(on_power_event)
+```
+
+| Event | Meaning |
+|-------|---------|
+| `power_key_short` | The board's power key was pressed briefly. |
+| `power_key_long` | The board's power key was held. |
+| `charger_inserted` | External power (VBUS) was connected. |
+| `charger_removed` | External power (VBUS) was removed. |
+| `battery_low` | The battery reached the low-battery threshold (5%). |
+
+The event names are also available as
+`PowerManager.EVENT_POWER_KEY_SHORT`, `EVENT_POWER_KEY_LONG`,
+`EVENT_CHARGER_INSERTED`, `EVENT_CHARGER_REMOVED` and `EVENT_BATTERY_LOW`.
+
+When `battery_low` arrives and the battery is at or below 5%,
+`PowerManager` raises one high-priority notification with ID
+`system.battery_low`. The notification is cleared automatically once the
+battery charge rises above 5%, so a later drop raises it again. On the
+T-Watch S3 Plus the short power key toggles the screen through `PowerManager`
+instead of switching the PMU rails directly.
 
 ## Keeping the screen on
 
