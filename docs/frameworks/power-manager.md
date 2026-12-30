@@ -52,11 +52,20 @@ PowerManager.has_wake_lock()
 PowerManager.add_event_listener(callback)
 PowerManager.remove_event_listener(callback)
 
+PowerManager.suspend(duration_ms=None)
+PowerManager.deep_sleep(until=None)
 PowerManager.power_off()
 ```
 
 `PowerManager.reload_settings()` re-reads the dim and off settings and wakes
 the screen if it was dimmed or off.
+
+`PowerManager.suspend(duration_ms)` stops the current activities, asks the
+board to arm its wake sources, and enters deep sleep. `duration_ms` is a
+timer wake fallback; omit it to rely on the board's wake sources only.
+`PowerManager.deep_sleep(until)` sleeps until `until` (Unix epoch seconds) and
+returns immediately if that time has already passed. On non-ESP32 builds both
+methods return without sleeping.
 
 ## Power events
 
@@ -122,6 +131,7 @@ from mpos import PowerManager
 
 class MyBackend:
     def power_off(self): ...
+    def prepare_suspend(self): ...
     def get_inactive_time(self): ...
     def trigger_activity(self): ...
 
@@ -140,6 +150,12 @@ When both return true and the `power_off()` hook succeeds, `PowerManager`
 leaves the shutdown to the hook (for example an AXP2101 `shutdown()`) instead
 of calling `machine.deepsleep()`. The default backend reads `power_off`,
 `can_pmu_off` and `can_wake_after_pmu_off` from the active board module.
+
+`prepare_suspend()` is called before `PowerManager.suspend()` or
+`PowerManager.deep_sleep()` enters deep sleep. It should arm the board's wake
+sources, such as external GPIO wake pins. The T-Watch S3 Plus arms its PMU
+interrupt pin so PWR wakes the watch; the Waveshare 1.54 and unPhone arm their
+power-switch wake pins.
 
 ## Settings
 
