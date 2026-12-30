@@ -6,6 +6,8 @@
 
 `SettingsActivity` displays a list of settings that users can browse and edit. When a user taps on a setting, it opens a [`SettingActivity`](setting-activity.md) for editing that individual setting. `SettingActivity` internally uses [`InputActivity`](input-activity.md) for the actual input UI, then persists the returned value to `SharedPreferences` and updates the list.
 
+![SettingsActivity scrollable list](../assets/images/power_settings.png)
+
 ## Basic Usage
 
 ```python
@@ -35,8 +37,8 @@ class MyApp(Activity):
 - **`key`** (string): Unique identifier used as the SharedPreferences key
 
 ### Optional Properties
-- **`ui`** (string): UI type for editing. Options: `"textarea"` (default), `"radiobuttons"`, `"dropdown"`, `"slider"`, `"activity"`
-- **`ui_options`** (list): Options for `radiobuttons` and `dropdown` UI types. Each entry is a `(label, value)` tuple — the **label** is shown in the picker AND in the row's value label below the title; the **value** is what gets stored in SharedPreferences. See [Display Labels for `ui_options`](#display-labels-for-ui_options) below.
+- **`ui`** (string): UI type for editing. Options: `"textarea"` (default), `"radiobuttons"`, `"checkboxes"`, `"dropdown"`, `"slider"`, `"activity"`
+- **`ui_options`** (list): Options for `radiobuttons`, `checkboxes` and `dropdown` UI types. Each entry is a `(label, value)` tuple — the **label** is shown in the picker AND in the row's value label below the title; the **value** is what gets stored in SharedPreferences (comma-separated for `checkboxes`). See [Display Labels for `ui_options`](#display-labels-for-ui_options) below.
 - **`placeholder`** (string): Placeholder text for textarea input
 - **`changed_callback`** (function): Callback function called when the setting value changes
 - **`should_show`** (function): Boolean or function to determine if this setting should be displayed in the list

@@ -32,4 +32,4 @@ MicroPythonOS powers a wide range of applications:
 
 ## Screenshots
 
-To see MicroPythonOS in action, check out the screenshots and screen video's on the [main website](https://MicroPythonOS.com).
+To see MicroPythonOS in action, check out the screenshots and screen videos on the [main website](https://MicroPythonOS.com).

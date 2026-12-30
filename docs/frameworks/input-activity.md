@@ -8,6 +8,14 @@
 
 `SettingActivity` is a thin wrapper around `InputActivity` that adds `SharedPreferences` persistence, row-label updates, and `changed_callback` handling. Apps that only need the input UI can use `InputActivity` directly.
 
+| Textarea (`"textarea"`) | Radio buttons (`"radiobuttons"`) |
+|---|---|
+| ![Textarea input](../assets/images/docs_input_textarea.png) | ![Radio buttons input](../assets/images/docs_input_radiobuttons.png) |
+
+| Checkboxes (`"checkboxes"`) | Slider (`"slider"`) |
+|---|---|
+| ![Checkboxes input](../assets/images/power_wake_sources.png) | ![Slider input](../assets/images/docs_input_slider.png) |
+
 ## Basic Usage
 
 ```python

@@ -34,6 +34,8 @@ To remove a notification:
 NotificationManager.cancel("myapp.event")
 ```
 
+![Notification in the top bar and pull-down drawer](../assets/images/docs_notification_drawer.png)
+
 ## Notification Object
 
 `Notification` is a plain data object that describes a single notification.
