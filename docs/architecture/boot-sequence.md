@@ -15,6 +15,8 @@ MicroPythonOS consists of several core components that initialize and manage the
     - Initializes the user interface.
     - Launches the `launcher` app that shows the icons
     - Runs auto-start apps (`auto_start_app_early`, `auto_start_app`)
+    - On a deep-sleep wake with an `auto_start_app` configured, skips the splash and
+      launcher and starts that app directly before the normal boot services
     - Starts **boot services** — all services that subscribe to the `boot_completed` intent are instantiated and receive `onStart()`:
         - `WifiBootService` — auto-connects WiFi in a background thread
         - `WebServerBootService` — starts the HTTP web server

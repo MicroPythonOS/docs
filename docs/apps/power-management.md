@@ -49,7 +49,7 @@ awareness, and deep sleep that preserves the clock.
 - **PMU events:** the AXP2101 driver routes short power-key presses through
   `PowerManager` (toggling screen off/on) and emits `power_key_short`,
   `power_key_long`, `charger_inserted`, `charger_removed` and `battery_low`.
-- **Deep sleep with RTC:** calling `PowerManager.suspend(duration_ms)` or
+- **Deep sleep with RTC and fast wake:** calling `PowerManager.suspend(duration_ms)` or
   `PowerManager.deep_sleep(until)` stops activities, arms the board's enabled
   wake pin (GPIO21 for PWR or GPIO16 for touch), and enters deep sleep. After
   waking, an app can inspect why it woke and whether the clock is valid:
@@ -62,6 +62,11 @@ if PowerManager.woke_from_deep_sleep():
     if PowerManager.is_time_valid():
         show_watch_face(cause)
 ```
+
+  When **Settings → Auto Start App** is set to a watch face or other lightweight
+  app, a deep-sleep wake skips the splash screen and launcher and starts that
+  app directly, so the clock is on screen as quickly as possible. If the app
+  fails to start, the normal boot sequence takes over.
 
 ---
 

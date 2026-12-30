@@ -59,6 +59,7 @@ PowerManager.is_wake_source_enabled(source_id)
 
 PowerManager.woke_from_deep_sleep()
 PowerManager.get_wake_cause()
+PowerManager.get_fast_wake_app(prefs=None)
 PowerManager.is_time_valid()
 
 PowerManager.suspend(duration_ms=None)
@@ -75,6 +76,11 @@ timer wake fallback; omit it to rely on the board's wake sources only.
 `PowerManager.deep_sleep(until)` sleeps until `until` (Unix epoch seconds) and
 returns immediately if that time has already passed. On non-ESP32 builds both
 methods return without sleeping.
+
+On a deep-sleep reset, `PowerManager.get_fast_wake_app(prefs)` returns the
+configured `auto_start_app` fullname when one is set (excluding HowTo).
+`mpos.main` uses it to skip the boot splash and launcher and start that app
+directly, falling back to the normal boot sequence if the app is unavailable.
 
 ## Power events
 
