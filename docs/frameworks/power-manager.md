@@ -77,6 +77,8 @@ PowerManager.add_event_listener(on_power_event)
 | `charger_inserted` | External power (VBUS) was connected. |
 | `charger_removed` | External power (VBUS) was removed. |
 | `battery_low` | The battery reached the low-battery threshold (5%). |
+| `screen_off` | The screen entered the off state. |
+| `screen_on` | The screen woke from the off state. |
 
 The event names are also available as
 `PowerManager.EVENT_POWER_KEY_SHORT`, `EVENT_POWER_KEY_LONG`,
@@ -105,6 +107,11 @@ lock automatically while resumed. Other code can use
 `PowerManager.acquire_wake_lock("owner")` and release it with the same owner
 string.
 
+An activity can override `onScreenOff(self)` and `onScreenOn(self)` to pause
+work while the screen is off. `NativeDisplay.flush()` also skips rendering
+while `PowerManager.get_state()` is `STATE_OFF`, and the notification-bar
+timers pause until the `screen_on` event.
+
 ## Board backend
 
 A board can assign its own backend before boot finishes when it needs custom
@@ -127,6 +134,12 @@ back to `mpos.ui.main_display` when the backend does not implement them.
 `PowerManager.power_off()` stops the current activity, calls the board
 backend's `power_off()` hook when present, and enters deep sleep on ESP32 (or
 exits the process on desktop). The power button in the drawer uses this path.
+
+A backend can also declare `can_pmu_off()` and `can_wake_after_pmu_off()`.
+When both return true and the `power_off()` hook succeeds, `PowerManager`
+leaves the shutdown to the hook (for example an AXP2101 `shutdown()`) instead
+of calling `machine.deepsleep()`. The default backend reads `power_off`,
+`can_pmu_off` and `can_wake_after_pmu_off` from the active board module.
 
 ## Settings
 
